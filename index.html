@@ -7,14 +7,16 @@
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     :root {
-      --bg: #F1F5F9;
+      --bg: #F8FAFC;
+      --navy: #0F172A;
       --card: #FFFFFF;
       --text: #0F172A;
       --muted: #64748B;
       --border: #E2E8F0;
-      --accent: #0284C7;
-      --ok: #16A34A;
-      --err: #DC2626;
+      --blue: #2563EB;
+      --green: #16A34A;
+      --orange: #EA580C;
+      --red: #DC2626;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,30 +25,35 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 12px 18px;
       display: flex;
-      justify-content: center;
-      padding: 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .app-wrap {
-      width: 100%;
-      max-width: 460px;
-    }
-    .header {
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    .header h1 {
-      margin: 0;
-      font-size: 26px;
+    .brand {
       font-weight: 900;
-      letter-spacing: 0.5px;
+      font-size: 16px;
+      letter-spacing: 0.4px;
     }
-    .header p {
-      margin: 4px 0 0 0;
-      font-size: 13px;
-      font-weight: bold;
-      color: #334155;
-      letter-spacing: 1px;
+    .btn-admin {
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 520px;
+      margin: 18px auto;
+      padding: 0 14px 28px;
     }
     .card {
       background: var(--card);
@@ -56,51 +63,70 @@
       margin-bottom: 14px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-    .card-title {
+    .clock-box {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .clock-time {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+    .clock-date {
       font-size: 13px;
-      font-weight: 800;
-      text-align: center;
-      color: #1E293B;
-      margin-bottom: 12px;
-      letter-spacing: 0.5px;
+      color: #CBD5E1;
+      margin-top: 4px;
+      text-transform: capitalize;
     }
-    input[type="password"], input[type="text"], select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid #334155;
-      border-radius: 10px;
-      font-size: 15px;
-      background: #fff;
-      color: var(--text);
-      margin-bottom: 10px;
+    .shift-pill {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #BFDBFE;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
     }
-    .btn-main {
-      width: 100%;
-      padding: 13px;
-      border: 0;
-      border-radius: 10px;
-      background: #E2E8F0;
-      color: var(--text);
-      font-weight: 800;
-      font-size: 14px;
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      padding: 14px 8px;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 13px;
+      color: #FFFFFF;
       cursor: pointer;
+      opacity: 0.78;
     }
-    .status-box {
-      text-align: center;
-      font-size: 18px;
-      font-weight: 800;
-      padding: 10px 6px;
+    .mode-btn.active {
+      opacity: 1;
+      border-color: var(--navy);
+      transform: translateY(-1px);
     }
+    .m-auto { background: var(--blue); }
+    .m-in { background: var(--green); }
+    .m-out { background: var(--orange); }
     .scanner-box {
       background: #0B0F19;
       border-radius: 14px;
       padding: 12px;
-      color: #fff;
+      color: #FFFFFF;
       margin-bottom: 14px;
     }
     #reader {
       width: 100%;
-      min-height: 170px;
+      min-height: 210px;
       border-radius: 10px;
       overflow: hidden;
       background: #111827;
@@ -118,129 +144,150 @@
       margin-top: 10px;
       flex-wrap: wrap;
     }
+    select, input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #FFFFFF;
+      color: var(--text);
+    }
     .cam-actions select {
       flex: 1;
-      margin-bottom: 0;
       background: #1E293B;
-      color: #fff;
+      color: #FFFFFF;
       border-color: #374151;
       font-size: 13px;
       padding: 9px 10px;
     }
-    .btn-cam-action {
-      padding: 9px 14px;
+    .btn {
       border: 0;
-      border-radius: 8px;
-      font-weight: 700;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 800;
       font-size: 13px;
       cursor: pointer;
-      color: #fff;
-      background: #2563EB;
+      color: #FFFFFF;
+      background: var(--blue);
     }
-    .btn-cam-action.stop {
-      background: #475569;
+    .btn.secondary { background: #475569; }
+    .btn.full { width: 100%; padding: 13px; margin-top: 10px; }
+    .manual-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
     }
-    .resultado-envio {
+    .manual-row input { text-transform: uppercase; }
+    .status-msg {
       margin-top: 12px;
       padding: 12px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
       display: none;
-    }
-    .resultado-envio.ok {
-      display: block;
-      background: #DCFCE7;
-      color: #14532D;
-    }
-    .resultado-envio.err {
-      display: block;
-      background: #FEE2E2;
-      color: #7F1D1D;
-    }
-    .manual-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .manual-row input {
-      margin-bottom: 0;
-      text-transform: uppercase;
-    }
-    .manual-row button {
-      padding: 0 16px;
-      border: 0;
-      border-radius: 10px;
-      background: #0F172A;
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .footer-link {
       text-align: center;
-      margin-top: 8px;
     }
-    .footer-link button {
-      background: transparent;
+    .status-msg.ok { display: block; background: #DCFCE7; color: #14532D; }
+    .status-msg.err { display: block; background: #FEE2E2; color: #7F1D1D; }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .link-btn {
+      background: none;
       border: 0;
       color: var(--muted);
-      font-size: 12px;
       text-decoration: underline;
+      font-size: 12px;
       cursor: pointer;
+      margin-top: 10px;
+      display: block;
+      width: 100%;
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <div class="app-wrap">
-    <div class="header">
-      <h1>🐾 CLEANPAWS</h1>
-      <p>CONTROL DE ASISTENCIA</p>
-    </div>
+  <header class="topbar">
+    <div class="brand">🐾 CLEANPAWS · KIOSCO QR</div>
+    <button type="button" class="btn-admin" onclick="abrirModalPin()">🔒 Acceso Administrador</button>
+  </header>
 
-    <!-- VISTA 1: CONFIGURAR TERMINAL -->
-    <div id="vistaConfig">
-      <div class="card">
-        <div class="card-title">CONFIGURAR TERMINAL</div>
-        <input type="password" id="claveTerminal" placeholder="Clave de terminal" onkeydown="if(event.key==='Enter') activarTerminal()">
-        <input type="text" id="urlExecInput" placeholder="URL /exec de Google Apps Script">
-        <button class="btn-main" onclick="activarTerminal()">ACTIVAR TERMINAL</button>
+  <main class="container">
+    <!-- CONFIGURACIÓN INICIAL -->
+    <section id="vistaConfig" class="card">
+      <h2 style="margin:0 0 12px; font-size:16px;">CONFIGURAR TERMINAL</h2>
+      <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Clave de terminal</label>
+      <input type="password" id="claveTerminal" placeholder="Ej. 1234" style="margin-bottom:10px;">
+      <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">URL /exec de Google Apps Script</label>
+      <input type="text" id="urlExecInput" placeholder="https://script.google.com/macros/s/.../exec">
+      <button type="button" class="btn full" onclick="activarTerminal()">ACTIVAR TERMINAL</button>
+    </section>
+
+    <!-- TERMINAL DE MARCACIÓN -->
+    <section id="vistaKiosco" style="display:none;">
+      <div class="clock-box">
+        <div class="clock-time" id="relojHora">--:--:--</div>
+        <div class="clock-date" id="relojFecha">Cargando fecha...</div>
+        <div class="shift-pill" id="indicadorTurno">Horario: Verificando...</div>
       </div>
 
-      <div class="card">
-        <div class="status-box">Configure la terminal</div>
+      <div class="mode-grid">
+        <button type="button" id="btnModoAUTO" class="mode-btn m-auto active" onclick="setModo('AUTO')">AUTO</button>
+        <button type="button" id="btnModoINGRESO" class="mode-btn m-in" onclick="setModo('INGRESO')">INGRESO</button>
+        <button type="button" id="btnModoSALIDA" class="mode-btn m-out" onclick="setModo('SALIDA')">SALIDA</button>
       </div>
-    </div>
 
-    <!-- VISTA 2: ESCÁNER ACTIVO -->
-    <div id="vistaEscaner" style="display:none;">
       <div class="scanner-box">
         <div id="reader">
-          <div style="font-size:13px; color:#9CA3AF;">Toca el botón para solicitar permiso y abrir la cámara</div>
-          <button type="button" id="btnRequestCam" class="btn-cam-action" onclick="solicitarPermisoEIniciar()">Request Camera Permissions</button>
+          <div style="font-size:13px; color:#9CA3AF;">Cámara lista para iniciar</div>
+          <button type="button" id="btnRequestCam" class="btn" onclick="solicitarPermisoEIniciar()">Request Camera Permissions</button>
         </div>
-
         <div class="cam-actions">
           <select id="cameraSelect" onchange="if(escaneando) iniciarEscaneoConCamara(this.value)">
             <option value="">Selecciona cámara...</option>
           </select>
-          <button type="button" id="btnStartScan" class="btn-cam-action" onclick="iniciarEscaneoConCamara()">Start Scanning</button>
-          <button type="button" id="btnStopScan" class="btn-cam-action stop" onclick="detenerEscaneo()" style="display:none;">Stop Scanning</button>
+          <button type="button" id="btnStartScan" class="btn" onclick="iniciarEscaneoConCamara()">Start Scanning</button>
+          <button type="button" id="btnStopScan" class="btn secondary" onclick="detenerEscaneo()" style="display:none;">Stop Scanning</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="status-box" id="estadoLectura">✅ LISTO PARA ESCANEAR</div>
-
+        <div id="estadoLectura" style="text-align:center; font-weight:800; font-size:15px;">✅ LISTO PARA ESCANEAR (MODO AUTO)</div>
         <div class="manual-row">
-          <input type="text" id="codigoManual" placeholder="Código (ej. CP005)" onkeydown="if(event.key==='Enter') enviarCodigo(this.value)">
-          <button type="button" onclick="enviarCodigo(document.getElementById('codigoManual').value)">ENVIAR</button>
+          <input type="text" id="codigoManual" placeholder="Código manual (ej. CP005)" onkeydown="if(event.key==='Enter') enviarCodigo(this.value)">
+          <button type="button" class="btn" onclick="enviarCodigo(document.getElementById('codigoManual').value)">MARCAR</button>
         </div>
-
-        <div id="resultadoEnvio" class="resultado-envio"></div>
+        <div id="resultadoEnvio" class="status-msg"></div>
+        <button type="button" class="link-btn" onclick="reconfigurarTerminal()">Cambiar URL / Clave de terminal</button>
       </div>
+    </section>
+  </main>
 
-      <div class="footer-link">
-        <button type="button" onclick="reconfigurarTerminal()">Cambiar URL / Clave de terminal</button>
+  <!-- MODAL PIN ADMINISTRADOR -->
+  <div id="modalPin" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px;">Acceso Administrador</h3>
+      <p style="margin:0 0 12px; font-size:13px; color:#64748B;">Ingresa el PIN para abrir la gestión en Google Apps Script.</p>
+      <input type="password" id="pinAdminInput" placeholder="PIN de Administrador" onkeydown="if(event.key==='Enter') validarPinYIrAdmin()">
+      <div id="pinError" style="color:#DC2626; font-size:12px; font-weight:700; margin-top:6px;"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn secondary" style="flex:1;" onclick="cerrarModalPin()">Cancelar</button>
+        <button type="button" class="btn" style="flex:1;" onclick="validarPinYIrAdmin()">Ingresar</button>
       </div>
     </div>
   </div>
@@ -252,44 +299,62 @@
     let scanner = null;
     let escaneando = false;
     let cooldownEnvio = false;
+    let modoMarcacion = "AUTO";
+
+    function actualizarReloj() {
+      const ahora = new Date();
+      const optsHora = { timeZone: "America/Lima", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" };
+      const optsFecha = { timeZone: "America/Lima", weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" };
+      document.getElementById("relojHora").textContent = new Intl.DateTimeFormat("es-PE", optsHora).format(ahora);
+      document.getElementById("relojFecha").textContent = new Intl.DateTimeFormat("es-PE", optsFecha).format(ahora);
+
+      const dia = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", weekday: "short" }).format(ahora) === "Sat" ? 6 : ahora.getDay());
+      const turnoTxt = dia === 6
+        ? "Sábado Corrido (06:00 - 14:00)"
+        : (ahora.getDay() === 0 ? "Domingo (Turno Noche / Descanso)" : "Lunes a Viernes (08:00 - 17:00)");
+      document.getElementById("indicadorTurno").textContent = "Horario: " + turnoTxt;
+    }
+
+    function setModo(nuevoModo) {
+      modoMarcacion = nuevoModo;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("btnModo" + nuevoModo).classList.add("active");
+      document.getElementById("estadoLectura").textContent = "✅ LISTO PARA ESCANEAR (MODO " + nuevoModo + ")";
+    }
 
     function init() {
+      actualizarReloj();
+      setInterval(actualizarReloj, 1000);
+
       const savedUrl = localStorage.getItem(KEY_URL) || "";
       const savedPin = localStorage.getItem(KEY_PIN) || "";
       document.getElementById("urlExecInput").value = savedUrl;
       document.getElementById("claveTerminal").value = savedPin;
 
       if (savedUrl && savedUrl.includes("/exec")) {
-        mostrarEscaner();
+        mostrarKiosco();
       }
     }
 
     function activarTerminal() {
       const pin = document.getElementById("claveTerminal").value.trim();
       const url = document.getElementById("urlExecInput").value.trim();
-
-      if (!pin) {
-        alert("Ingresa la clave de terminal.");
-        return;
-      }
-      if (!url || !url.startsWith("https://script.google.com/")) {
-        alert("Ingresa una URL válida de Google Apps Script terminada en /exec.");
-        return;
-      }
-
+      if (!pin) return alert("Ingresa la clave de terminal.");
+      if (!url || !url.startsWith("https://script.google.com/")) return alert("Ingresa una URL /exec válida.");
       localStorage.setItem(KEY_PIN, pin);
       localStorage.setItem(KEY_URL, url);
-      mostrarEscaner();
+      mostrarKiosco();
     }
 
-    function mostrarEscaner() {
+    function mostrarKiosco() {
       document.getElementById("vistaConfig").style.display = "none";
-      document.getElementById("vistaEscaner").style.display = "block";
+      document.getElementById("vistaKiosco").style.display = "block";
+      solicitarPermisoEIniciar();
     }
 
     function reconfigurarTerminal() {
       detenerEscaneo();
-      document.getElementById("vistaEscaner").style.display = "none";
+      document.getElementById("vistaKiosco").style.display = "none";
       document.getElementById("vistaConfig").style.display = "block";
     }
 
@@ -298,82 +363,60 @@
         mostrarMensaje("No se cargó la librería html5-qrcode.", false);
         return;
       }
-
       try {
         const cameras = await Html5Qrcode.getCameras();
         const select = document.getElementById("cameraSelect");
         select.innerHTML = "";
-
         if (!cameras || cameras.length === 0) {
-          mostrarMensaje("No se detectaron cámaras en el dispositivo.", false);
+          mostrarMensaje("No se detectaron cámaras en este dispositivo.", false);
           return;
         }
-
         cameras.forEach((cam, idx) => {
           const opt = document.createElement("option");
           opt.value = cam.id;
           opt.textContent = cam.label || ("Cámara " + (idx + 1));
           select.appendChild(opt);
         });
-
         const rear = cameras.find(c => /back|rear|environment|trasera/i.test(c.label || ""));
         const selectedId = rear ? rear.id : cameras[0].id;
         select.value = selectedId;
-
         await iniciarEscaneoConCamara(selectedId);
       } catch (err) {
-        mostrarMensaje("Permiso de cámara denegado o no disponible: " + (err.message || err), false);
+        mostrarMensaje("Toca 'Request Camera Permissions' para habilitar la cámara.", false);
       }
     }
 
     async function iniciarEscaneoConCamara(deviceIdForzado) {
       if (typeof Html5Qrcode === "undefined") return;
-
-      const select = document.getElementById("cameraSelect");
-      const cameraId = deviceIdForzado || select.value;
-      if (!cameraId) {
-        await solicitarPermisoEIniciar();
-        return;
-      }
-
-      if (!scanner) {
-        scanner = new Html5Qrcode("reader");
-      }
-
+      const cameraId = deviceIdForzado || document.getElementById("cameraSelect").value;
+      if (!cameraId) return solicitarPermisoEIniciar();
+      if (!scanner) scanner = new Html5Qrcode("reader");
       if (escaneando) {
-        try {
-          await scanner.stop();
-        } catch (e) {}
+        try { await scanner.stop(); } catch (e) {}
         escaneando = false;
       }
-
       try {
         await scanner.start(
           cameraId,
           { fps: 10, qrbox: { width: 220, height: 220 } },
           (decodedText) => {
             const limpio = String(decodedText || "").trim().toUpperCase();
-            if (limpio && !cooldownEnvio) {
-              enviarCodigo(limpio);
-            }
+            if (limpio && !cooldownEnvio) enviarCodigo(limpio);
           },
           () => {}
         );
         escaneando = true;
         document.getElementById("btnStartScan").style.display = "none";
         document.getElementById("btnStopScan").style.display = "inline-block";
-        document.getElementById("estadoLectura").textContent = "✅ LISTO PARA ESCANEAR";
       } catch (err) {
         escaneando = false;
-        mostrarMensaje("Error al iniciar la cámara: " + (err.message || err), false);
+        mostrarMensaje("Error al iniciar cámara: " + (err.message || err), false);
       }
     }
 
     async function detenerEscaneo() {
       if (scanner && escaneando) {
-        try {
-          await scanner.stop();
-        } catch (e) {}
+        try { await scanner.stop(); } catch (e) {}
       }
       escaneando = false;
       document.getElementById("btnStartScan").style.display = "inline-block";
@@ -384,33 +427,25 @@
       const codigo = String(codigoRaw || "").trim().toUpperCase();
       const baseUrl = (localStorage.getItem(KEY_URL) || "").trim();
       const pin = (localStorage.getItem(KEY_PIN) || "").trim();
-
-      if (!codigo) {
-        mostrarMensaje("Ingresa o escanea un código válido.", false);
-        return;
-      }
-      if (!baseUrl) {
-        mostrarMensaje("Falta configurar la URL /exec de Google Apps Script.", false);
-        return;
-      }
+      if (!codigo) return;
+      if (!baseUrl) return mostrarMensaje("Falta configurar la URL /exec.", false);
 
       cooldownEnvio = true;
-      document.getElementById("estadoLectura").textContent = "⏳ ENVIANDO " + codigo + "...";
-
+      document.getElementById("estadoLectura").textContent = "⏳ ENVIANDO " + codigo + " (" + modoMarcacion + ")...";
       const sep = baseUrl.includes("?") ? "&" : "?";
       const endpoint = baseUrl + sep +
         "codigo=" + encodeURIComponent(codigo) +
-        "&tipo=AUTO" +
+        "&tipo=" + encodeURIComponent(modoMarcacion) +
         "&pin=" + encodeURIComponent(pin);
 
       fetch(endpoint, { method: "GET", mode: "no-cors" })
         .then(() => {
           document.getElementById("codigoManual").value = "";
-          document.getElementById("estadoLectura").textContent = "✅ LISTO PARA ESCANEAR";
-          mostrarMensaje("Marcación enviada para el código " + codigo + ".", true);
+          document.getElementById("estadoLectura").textContent = "✅ LISTO PARA ESCANEAR (MODO " + modoMarcacion + ")";
+          mostrarMensaje("Marcación enviada para " + codigo + " [" + modoMarcacion + "].", true);
         })
         .catch(() => {
-          document.getElementById("estadoLectura").textContent = "✅ LISTO PARA ESCANEAR";
+          document.getElementById("estadoLectura").textContent = "✅ LISTO PARA ESCANEAR (MODO " + modoMarcacion + ")";
           mostrarMensaje("No se pudo enviar a Google Apps Script.", false);
         })
         .finally(() => {
@@ -420,8 +455,35 @@
 
     function mostrarMensaje(texto, esOk) {
       const box = document.getElementById("resultadoEnvio");
-      box.className = "resultado-envio " + (esOk ? "ok" : "err");
+      box.className = "status-msg " + (esOk ? "ok" : "err");
       box.textContent = texto;
+    }
+
+    function abrirModalPin() {
+      document.getElementById("pinAdminInput").value = "";
+      document.getElementById("pinError").textContent = "";
+      document.getElementById("modalPin").style.display = "flex";
+    }
+
+    function cerrarModalPin() {
+      document.getElementById("modalPin").style.display = "none";
+    }
+
+    function validarPinYIrAdmin() {
+      const pinIngresado = document.getElementById("pinAdminInput").value.trim();
+      const pinGuardado = (localStorage.getItem(KEY_PIN) || "").trim();
+      const baseUrl = (localStorage.getItem(KEY_URL) || "").trim();
+
+      if (!pinIngresado || (pinGuardado && pinIngresado !== pinGuardado)) {
+        document.getElementById("pinError").textContent = "PIN incorrecto.";
+        return;
+      }
+      if (!baseUrl) {
+        document.getElementById("pinError").textContent = "Configura primero la URL /exec.";
+        return;
+      }
+      cerrarModalPin();
+      window.open(baseUrl, "_blank");
     }
 
     window.addEventListener("load", init);
