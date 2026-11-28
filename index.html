@@ -282,7 +282,7 @@
   <div id="modalPin" class="modal-bg">
     <div class="modal-card">
       <h3 style="margin:0 0 8px;">Acceso Administrador</h3>
-      <p style="margin:0 0 12px; font-size:13px; color:#64748B;">Ingresa el PIN para abrir la gestión en Google Apps Script.</p>
+      <p style="margin:0 0 12px; font-size:13px; color:#64748B;">Ingresa el PIN para abrir directo el panel de gestión.</p>
       <input type="password" id="pinAdminInput" placeholder="PIN de Administrador" onkeydown="if(event.key==='Enter') validarPinYIrAdmin()">
       <div id="pinError" style="color:#DC2626; font-size:12px; font-weight:700; margin-top:6px;"></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
@@ -308,10 +308,10 @@
       document.getElementById("relojHora").textContent = new Intl.DateTimeFormat("es-PE", optsHora).format(ahora);
       document.getElementById("relojFecha").textContent = new Intl.DateTimeFormat("es-PE", optsFecha).format(ahora);
 
-      const dia = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", weekday: "short" }).format(ahora) === "Sat" ? 6 : ahora.getDay());
-      const turnoTxt = dia === 6
+      const diaLima = new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", weekday: "short" }).format(ahora);
+      const turnoTxt = diaLima === "Sat"
         ? "Sábado Corrido (06:00 - 14:00)"
-        : (ahora.getDay() === 0 ? "Domingo (Turno Noche / Descanso)" : "Lunes a Viernes (08:00 - 17:00)");
+        : (diaLima === "Sun" ? "Domingo (Turno Noche / Descanso)" : "Lunes a Viernes (08:00 - 17:00)");
       document.getElementById("indicadorTurno").textContent = "Horario: " + turnoTxt;
     }
 
@@ -474,7 +474,11 @@
       const pinGuardado = (localStorage.getItem(KEY_PIN) || "").trim();
       const baseUrl = (localStorage.getItem(KEY_URL) || "").trim();
 
-      if (!pinIngresado || (pinGuardado && pinIngresado !== pinGuardado)) {
+      if (!pinIngresado) {
+        document.getElementById("pinError").textContent = "Ingresa el PIN de administrador.";
+        return;
+      }
+      if (pinGuardado && pinIngresado !== pinGuardado) {
         document.getElementById("pinError").textContent = "PIN incorrecto.";
         return;
       }
@@ -482,8 +486,11 @@
         document.getElementById("pinError").textContent = "Configura primero la URL /exec.";
         return;
       }
+
       cerrarModalPin();
-      window.open(baseUrl, "_blank");
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      const destinoAdmin = baseUrl + sep + "admin=1&pin=" + encodeURIComponent(pinIngresado);
+      window.open(destinoAdmin, "_blank");
     }
 
     window.addEventListener("load", init);
