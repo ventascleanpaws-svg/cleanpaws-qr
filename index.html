@@ -84,10 +84,10 @@
       background: #334155;
     }
 
-    /* CONTENEDOR SECUENCIAL: HORA -> CÁMARA -> BOTONES Y CÓDIGO */
+    /* CONTENEDOR SECUENCIAL: HORA -> CÁMARA GRANDE -> BOTONES Y CÓDIGO */
     .kiosco-stack {
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
       padding: 10px 14px 16px 14px;
       display: flex;
@@ -100,13 +100,13 @@
       background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.88));
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 16px;
+      padding: 10px 16px;
       text-align: center;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
     }
 
     .reloj-hora {
-      font-size: clamp(34px, 7vw, 54px);
+      font-size: clamp(32px, 6.5vw, 50px);
       font-weight: 900;
       line-height: 1.02;
       letter-spacing: 0.03em;
@@ -116,7 +116,7 @@
 
     .reloj-fecha {
       margin-top: 3px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -125,7 +125,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 5px;
       padding: 3px 11px;
       border-radius: 999px;
       background: rgba(37, 99, 235, 0.22);
@@ -135,26 +135,26 @@
       font-weight: 700;
     }
 
-    /* 2. CÁMARA QR DEBAJO DE LA HORA */
+    /* 2. CÁMARA QR GRANDE Y ESTÉTICA */
     .camara-card {
       width: 100%;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 18px;
+      padding: 10px 12px 12px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+      gap: 9px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
     }
 
     .camara-header-mini {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #93c5fd;
       padding: 0 2px;
@@ -163,17 +163,17 @@
     .camara-viewport {
       position: relative;
       width: 100%;
-      height: clamp(210px, 34vh, 330px);
-      border-radius: 14px;
-      background: #04070f;
-      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      height: clamp(290px, 46vh, 460px);
+      border-radius: 16px;
+      background: #03060c;
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 12px;
+      padding: 14px;
     }
 
     video#qrVideo {
@@ -189,20 +189,66 @@
       display: block;
     }
 
-    .qr-mira {
+    /* MARCO DE CAPTURA QR GRANDE Y ESTÉTICO */
+    .qr-marco-grande {
       position: relative;
       z-index: 2;
-      width: 155px;
-      height: 155px;
-      border: 2.5px solid rgba(96, 165, 250, 0.92);
-      border-radius: 18px;
-      box-shadow: 0 0 0 999px rgba(4, 7, 15, 0.45);
+      width: min(80%, 340px);
+      height: min(82%, 340px);
+      border-radius: 22px;
+      border: 1.5px dashed rgba(147, 197, 253, 0.45);
+      box-shadow: 0 0 0 999px rgba(3, 6, 12, 0.44);
       display: none;
       pointer-events: none;
+      overflow: hidden;
     }
 
-    .qr-mira.activa {
+    .qr-marco-grande.activa {
       display: block;
+    }
+
+    .esquina-qr {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: #38bdf8;
+      border-style: solid;
+    }
+
+    .esquina-tl { top: 0; left: 0; border-width: 4px 0 0 4px; border-top-left-radius: 20px; }
+    .esquina-tr { top: 0; right: 0; border-width: 4px 4px 0 0; border-top-right-radius: 20px; }
+    .esquina-bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 20px; }
+    .esquina-br { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 20px; }
+
+    .linea-laser {
+      position: absolute;
+      left: 10%;
+      width: 80%;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #4ade80, transparent);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      animation: barridoLaser 2.2s ease-in-out infinite;
+    }
+
+    @keyframes barridoLaser {
+      0% { top: 10%; opacity: 0.65; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 10%; opacity: 0.65; }
+    }
+
+    .qr-ayuda-texto {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .camara-placeholder {
@@ -211,7 +257,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .camara-placeholder.oculta {
@@ -219,7 +265,7 @@
     }
 
     .camara-texto {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       color: #cbd5e1;
     }
@@ -229,8 +275,8 @@
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 9px 16px;
-      font-size: 12.5px;
+      padding: 10px 18px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -270,7 +316,7 @@
       background: #dc2626;
     }
 
-    /* 3. BOTONES DE MODO DEBAJO DE LA CÁMARA */
+    /* 3. BOTONES DE MODO */
     .modos-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -303,7 +349,7 @@
     .modo-salida { background: var(--orange); }
     .modo-salida:hover { background: var(--orange-hover); }
 
-    /* 4. PANEL CÓDIGO MANUAL Y AJUSTES */
+    /* 4. CÓDIGO MANUAL */
     .panel-codigo {
       background: rgba(15, 23, 42, 0.94);
       border: 1px solid var(--border);
@@ -638,17 +684,25 @@
       <div class="turno-pill" id="turnoBadge">Horario: Lunes a Viernes (08:00 - 17:00)</div>
     </section>
 
-    <!-- 2. CÁMARA QR DEBAJO DE LA HORA -->
+    <!-- 2. CÁMARA QR GRANDE DEBAJO DE LA HORA -->
     <section class="camara-card">
       <div class="camara-header-mini">
-        <span>CÁMARA QR</span>
+        <span>ZONA DE CAPTURA QR</span>
         <span id="lblModoCamara">ESPERA</span>
       </div>
 
       <div class="camara-viewport" id="camaraViewport">
         <video id="qrVideo" playsinline muted></video>
         <canvas id="qrCanvas" style="display:none;"></canvas>
-        <div class="qr-mira" id="qrMira"></div>
+
+        <div class="qr-marco-grande" id="qrMira">
+          <span class="esquina-qr esquina-tl"></span>
+          <span class="esquina-qr esquina-tr"></span>
+          <span class="esquina-qr esquina-bl"></span>
+          <span class="esquina-qr esquina-br"></span>
+          <div class="linea-laser"></div>
+          <div class="qr-ayuda-texto">Centra el código QR del fotocheck</div>
+        </div>
 
         <div class="camara-placeholder" id="camaraPlaceholder">
           <div class="camara-texto" id="lblEstadoCamara">Cámara lista para iniciar</div>
@@ -664,7 +718,7 @@
       </div>
     </section>
 
-    <!-- 3. BOTONES DE MODO DEBAJO DE LA CÁMARA -->
+    <!-- 3. BOTONES DE MODO -->
     <section class="modos-grid" role="group" aria-label="Modo de marcación">
       <button type="button" class="btn-modo modo-auto activo" data-modo="AUTO" onclick="seleccionarModo('AUTO')">AUTO</button>
       <button type="button" class="btn-modo modo-ingreso" data-modo="INGRESO" onclick="seleccionarModo('INGRESO')">INGRESO</button>
@@ -1045,8 +1099,8 @@
       const deviceId = document.getElementById("selCamara").value;
       const constraints = {
         video: deviceId
-          ? { deviceId: { exact: deviceId }, width: { ideal: 720 }, height: { ideal: 1280 } }
-          : { facingMode: { ideal: "environment" }, width: { ideal: 720 }, height: { ideal: 1280 } },
+          ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          : { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: false
       };
 
@@ -1121,8 +1175,8 @@
         if (!escaneando || !streamActivo) return;
 
         if (video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR === "function") {
-          canvas.width = video.videoWidth || 480;
-          canvas.height = video.videoHeight || 640;
+          canvas.width = video.videoWidth || 640;
+          canvas.height = video.videoHeight || 480;
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
