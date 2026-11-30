@@ -29,9 +29,8 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100vh;
-      overflow: hidden;
-      background: radial-gradient(circle at 80% 12%, #1e3a8a 0%, var(--bg-outer) 55%);
+      min-height: 100vh;
+      background: radial-gradient(circle at 75% 8%, #1e3a8a 0%, var(--bg-outer) 58%);
       color: var(--text-main);
       font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
       user-select: none;
@@ -39,29 +38,32 @@
 
     /* TOPBAR */
     .topbar {
-      height: 48px;
-      padding: 0 18px;
-      background: rgba(15, 23, 42, 0.92);
+      height: 46px;
+      padding: 0 14px;
+      background: rgba(15, 23, 42, 0.94);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
     }
 
     .brand-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 13.5px;
       letter-spacing: 0.03em;
     }
 
     .status-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 999px;
       background: #22c55e;
       box-shadow: 0 0 8px #22c55e;
@@ -72,8 +74,8 @@
       color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.3);
       border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 5px 10px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -82,44 +84,29 @@
       background: #334155;
     }
 
-    /* LAYOUT EN UNA SOLA PANTALLA */
-    .kiosco-stage {
-      height: calc(100vh - 48px);
-      padding: 12px 18px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 16px;
-      align-items: stretch;
-    }
-
-    .col-left {
+    /* CONTENEDOR SECUENCIAL: HORA -> CÁMARA -> BOTONES Y CÓDIGO */
+    .kiosco-stack {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 10px 14px 16px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 10px;
-      min-height: 0;
     }
 
-    .col-right {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-    }
-
-    /* RELOJ */
+    /* 1. RELOJ Y HORA */
     .reloj-card {
       background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.88));
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
     }
 
     .reloj-hora {
-      font-size: clamp(38px, 5.4vw, 60px);
+      font-size: clamp(34px, 7vw, 54px);
       font-weight: 900;
       line-height: 1.02;
       letter-spacing: 0.03em;
@@ -128,8 +115,8 @@
     }
 
     .reloj-fecha {
-      margin-top: 4px;
-      font-size: 13px;
+      margin-top: 3px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -138,167 +125,34 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 8px;
-      padding: 4px 12px;
+      margin-top: 6px;
+      padding: 3px 11px;
       border-radius: 999px;
-      background: rgba(37, 99, 235, 0.2);
+      background: rgba(37, 99, 235, 0.22);
       border: 1px solid rgba(96, 165, 250, 0.45);
       color: #bfdbfe;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
     }
 
-    /* BOTONES DE MODO */
-    .modos-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .btn-modo {
-      height: 48px;
-      border-radius: 12px;
-      border: 2px solid transparent;
-      color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      opacity: 0.72;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .btn-modo.activo {
-      opacity: 1;
-      border-color: #ffffff;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    }
-
-    .modo-auto { background: var(--blue); }
-    .modo-auto:hover { background: var(--blue-hover); }
-    .modo-ingreso { background: var(--green); }
-    .modo-ingreso:hover { background: var(--green-hover); }
-    .modo-salida { background: var(--orange); }
-    .modo-salida:hover { background: var(--orange-hover); }
-
-    /* PANEL CÓDIGO */
-    .panel-codigo {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .scan-ready-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #86efac;
-    }
-
-    .scan-ready-badge {
-      background: rgba(22, 163, 74, 0.18);
-      border: 1px solid rgba(74, 222, 128, 0.4);
-      padding: 4px 10px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .codigo-input-group {
-      display: grid;
-      grid-template-columns: 1fr 128px;
-      gap: 10px;
-    }
-
-    .input-codigo {
-      height: 46px;
-      border-radius: 11px;
-      border: 1.5px solid #475569;
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
-      padding: 0 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .input-codigo::placeholder {
-      color: #64748b;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .input-codigo:focus {
-      outline: none;
-      border-color: #60a5fa;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-    }
-
-    .btn-marcar {
-      height: 46px;
-      border-radius: 11px;
-      border: none;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-    }
-
-    .panel-footer-links {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-
-    .link-config {
-      color: #93c5fd;
-      text-decoration: underline;
-      background: none;
-      border: none;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    /* ==========================================================
-       SCANNER QR EN PANTALLA VERTICAL (PORTRAIT)
-       ========================================================== */
-    .camara-vertical-card {
+    /* 2. CÁMARA QR DEBAJO DE LA HORA */
+    .camara-card {
       width: 100%;
-      max-width: 390px;
-      height: 100%;
-      max-height: 100%;
       background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 9px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
     }
 
     .camara-header-mini {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -306,12 +160,11 @@
       padding: 0 2px;
     }
 
-    .camara-viewport-vertical {
+    .camara-viewport {
       position: relative;
       width: 100%;
-      flex: 1;
-      min-height: 220px;
-      border-radius: 16px;
+      height: clamp(210px, 34vh, 330px);
+      border-radius: 14px;
       background: #04070f;
       border: 1.5px solid rgba(148, 163, 184, 0.22);
       overflow: hidden;
@@ -320,7 +173,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 14px;
+      padding: 12px;
     }
 
     video#qrVideo {
@@ -336,19 +189,19 @@
       display: block;
     }
 
-    .qr-mira-vertical {
+    .qr-mira {
       position: relative;
       z-index: 2;
-      width: 175px;
-      height: 215px;
-      border: 2.5px solid rgba(96, 165, 250, 0.9);
-      border-radius: 20px;
+      width: 155px;
+      height: 155px;
+      border: 2.5px solid rgba(96, 165, 250, 0.92);
+      border-radius: 18px;
       box-shadow: 0 0 0 999px rgba(4, 7, 15, 0.45);
       display: none;
       pointer-events: none;
     }
 
-    .qr-mira-vertical.activa {
+    .qr-mira.activa {
       display: block;
     }
 
@@ -358,7 +211,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .camara-placeholder.oculta {
@@ -366,7 +219,7 @@
     }
 
     .camara-texto {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: #cbd5e1;
     }
@@ -376,7 +229,7 @@
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 9px 16px;
       font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
@@ -408,7 +261,7 @@
       color: #ffffff;
       font-size: 12px;
       font-weight: 800;
-      padding: 0 12px;
+      padding: 0 14px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -417,9 +270,134 @@
       background: #dc2626;
     }
 
-    /* ==========================================================
-       VENTANA FLOTANTE CON NOMBRE DEL PERSONAL
-       ========================================================== */
+    /* 3. BOTONES DE MODO DEBAJO DE LA CÁMARA */
+    .modos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .btn-modo {
+      height: 44px;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-modo.activo {
+      opacity: 1;
+      border-color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .modo-auto { background: var(--blue); }
+    .modo-auto:hover { background: var(--blue-hover); }
+    .modo-ingreso { background: var(--green); }
+    .modo-ingreso:hover { background: var(--green-hover); }
+    .modo-salida { background: var(--orange); }
+    .modo-salida:hover { background: var(--orange-hover); }
+
+    /* 4. PANEL CÓDIGO MANUAL Y AJUSTES */
+    .panel-codigo {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scan-ready-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #86efac;
+    }
+
+    .scan-ready-badge {
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .codigo-input-group {
+      display: grid;
+      grid-template-columns: 1fr 116px;
+      gap: 8px;
+    }
+
+    .input-codigo {
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid #475569;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 0 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input-codigo::placeholder {
+      color: #64748b;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .input-codigo:focus {
+      outline: none;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+
+    .btn-marcar {
+      height: 42px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .panel-footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .link-config {
+      color: #93c5fd;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* VENTANA FLOTANTE CON NOMBRE DEL PERSONAL */
     .popup-overlay {
       position: fixed;
       inset: 0;
@@ -444,7 +422,7 @@
 
     .popup-card {
       width: 100%;
-      max-width: 450px;
+      max-width: 440px;
       background: linear-gradient(180deg, #162033 0%, #0f172a 100%);
       border: 2px solid #22c55e;
       border-radius: 24px;
@@ -465,14 +443,14 @@
     }
 
     .popup-check-ring {
-      width: 60px;
-      height: 60px;
-      margin: 0 auto 12px auto;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 10px auto;
       border-radius: 999px;
       background: rgba(34, 197, 94, 0.16);
       border: 2px solid #22c55e;
       color: #4ade80;
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -495,13 +473,13 @@
       display: inline-block;
       padding: 3px 12px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       background: rgba(34, 197, 94, 0.18);
       color: #4ade80;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .popup-card.salida .popup-top-tag {
@@ -516,15 +494,15 @@
 
     .popup-nombre {
       margin: 0;
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 900;
       line-height: 1.18;
       color: #ffffff;
     }
 
     .popup-codigo-cargo {
-      margin-top: 5px;
-      font-size: 12.5px;
+      margin-top: 4px;
+      font-size: 12px;
       font-weight: 700;
       color: #94a3b8;
     }
@@ -548,7 +526,7 @@
     }
 
     .popup-accion-texto {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 900;
       letter-spacing: 0.03em;
       color: #86efac;
@@ -564,7 +542,7 @@
 
     .popup-hora-exacta {
       margin-top: 4px;
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 900;
       color: #38bdf8;
       font-variant-numeric: tabular-nums;
@@ -641,12 +619,6 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     .btn-m-cancel { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-m-save { background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
-
-    @media (max-width: 900px) {
-      html, body { height: auto; min-height: 100vh; overflow-y: auto; }
-      .kiosco-stage { height: auto; min-height: calc(100vh - 48px); grid-template-columns: 1fr; }
-      .camara-vertical-card { max-width: 420px; height: 460px; }
-    }
   </style>
 </head>
 <body>
@@ -658,69 +630,69 @@
     <button type="button" class="btn-top" onclick="abrirModalAdmin()">🔒 Acceso Administrador</button>
   </header>
 
-  <main class="kiosco-stage">
-    <section class="col-left">
-      <div class="reloj-card">
-        <div class="reloj-hora" id="relojHora">--:--:--</div>
-        <div class="reloj-fecha" id="relojFecha">Cargando fecha...</div>
-        <div class="turno-pill" id="turnoBadge">Horario: Lunes a Viernes (08:00 - 17:00)</div>
+  <main class="kiosco-stack">
+    <!-- 1. HORA / RELOJ -->
+    <section class="reloj-card">
+      <div class="reloj-hora" id="relojHora">--:--:--</div>
+      <div class="reloj-fecha" id="relojFecha">Cargando fecha...</div>
+      <div class="turno-pill" id="turnoBadge">Horario: Lunes a Viernes (08:00 - 17:00)</div>
+    </section>
+
+    <!-- 2. CÁMARA QR DEBAJO DE LA HORA -->
+    <section class="camara-card">
+      <div class="camara-header-mini">
+        <span>CÁMARA QR</span>
+        <span id="lblModoCamara">ESPERA</span>
       </div>
 
-      <div class="modos-grid" role="group" aria-label="Modo de marcación">
-        <button type="button" class="btn-modo modo-auto activo" data-modo="AUTO" onclick="seleccionarModo('AUTO')">AUTO</button>
-        <button type="button" class="btn-modo modo-ingreso" data-modo="INGRESO" onclick="seleccionarModo('INGRESO')">INGRESO</button>
-        <button type="button" class="btn-modo modo-salida" data-modo="SALIDA" onclick="seleccionarModo('SALIDA')">SALIDA</button>
+      <div class="camara-viewport" id="camaraViewport">
+        <video id="qrVideo" playsinline muted></video>
+        <canvas id="qrCanvas" style="display:none;"></canvas>
+        <div class="qr-mira" id="qrMira"></div>
+
+        <div class="camara-placeholder" id="camaraPlaceholder">
+          <div class="camara-texto" id="lblEstadoCamara">Cámara lista para iniciar</div>
+          <button type="button" class="btn-cam-permiso" onclick="iniciarCamara(true)">Request Camera Permissions</button>
+        </div>
       </div>
 
-      <div class="panel-codigo">
-        <div class="scan-ready-row">
-          <span class="scan-ready-badge">✅ LISTO PARA ESCANEAR (MODO <span id="lblModoActivo">AUTO</span>)</span>
-          <span id="lblEstadoTerminal" style="font-size:11px; color:#94a3b8;">Kiosco listo</span>
-        </div>
-
-        <div class="codigo-input-group">
-          <input
-            type="text"
-            id="txtCodigoManual"
-            class="input-codigo"
-            placeholder="CÓDIGO MANUAL (EJ. CP005)"
-            autocomplete="off"
-            onkeydown="if(event.key==='Enter') enviarMarcacion(this.value)"
-          />
-          <button type="button" class="btn-marcar" onclick="enviarMarcacion(document.getElementById('txtCodigoManual').value)">MARCAR</button>
-        </div>
-
-        <div class="panel-footer-links">
-          <span>Escanea tu QR o ingresa tu código</span>
-          <button type="button" class="link-config" onclick="abrirModalConfig()">Cambiar URL / Clave de terminal</button>
-        </div>
+      <div class="camara-controles">
+        <select id="selCamara" class="select-camara" onchange="cambiarCamaraSeleccionada()">
+          <option value="">Selecciona cámara...</option>
+        </select>
+        <button type="button" class="btn-start-scan" id="btnToggleScan" onclick="toggleEscaneo()">Start Scanning</button>
       </div>
     </section>
 
-    <section class="col-right">
-      <div class="camara-vertical-card">
-        <div class="camara-header-mini">
-          <span>SCANNER QR · VERTICAL</span>
-          <span id="lblModoCamara">ESPERA</span>
-        </div>
+    <!-- 3. BOTONES DE MODO DEBAJO DE LA CÁMARA -->
+    <section class="modos-grid" role="group" aria-label="Modo de marcación">
+      <button type="button" class="btn-modo modo-auto activo" data-modo="AUTO" onclick="seleccionarModo('AUTO')">AUTO</button>
+      <button type="button" class="btn-modo modo-ingreso" data-modo="INGRESO" onclick="seleccionarModo('INGRESO')">INGRESO</button>
+      <button type="button" class="btn-modo modo-salida" data-modo="SALIDA" onclick="seleccionarModo('SALIDA')">SALIDA</button>
+    </section>
 
-        <div class="camara-viewport-vertical" id="camaraViewport">
-          <video id="qrVideo" playsinline muted></video>
-          <canvas id="qrCanvas" style="display:none;"></canvas>
-          <div class="qr-mira-vertical" id="qrMira"></div>
+    <!-- 4. CÓDIGO MANUAL Y CONFIGURACIÓN -->
+    <section class="panel-codigo">
+      <div class="scan-ready-row">
+        <span class="scan-ready-badge">✅ LISTO PARA ESCANEAR (MODO <span id="lblModoActivo">AUTO</span>)</span>
+        <span id="lblEstadoTerminal" style="font-size:11px; color:#94a3b8;">Kiosco listo</span>
+      </div>
 
-          <div class="camara-placeholder" id="camaraPlaceholder">
-            <div class="camara-texto" id="lblEstadoCamara">Cámara vertical lista para iniciar</div>
-            <button type="button" class="btn-cam-permiso" onclick="iniciarCamara(true)">Request Camera Permissions</button>
-          </div>
-        </div>
+      <div class="codigo-input-group">
+        <input
+          type="text"
+          id="txtCodigoManual"
+          class="input-codigo"
+          placeholder="CÓDIGO MANUAL (EJ. CP005)"
+          autocomplete="off"
+          onkeydown="if(event.key==='Enter') enviarMarcacion(this.value)"
+        />
+        <button type="button" class="btn-marcar" onclick="enviarMarcacion(document.getElementById('txtCodigoManual').value)">MARCAR</button>
+      </div>
 
-        <div class="camara-controles">
-          <select id="selCamara" class="select-camara" onchange="cambiarCamaraSeleccionada()">
-            <option value="">Selecciona cámara...</option>
-          </select>
-          <button type="button" class="btn-start-scan" id="btnToggleScan" onclick="toggleEscaneo()">Start Scanning</button>
-        </div>
+      <div class="panel-footer-links">
+        <span>Escanea tu QR o ingresa tu código</span>
+        <button type="button" class="link-config" onclick="abrirModalConfig()">Cambiar URL / Clave de terminal</button>
       </div>
     </section>
   </main>
@@ -735,7 +707,7 @@
 
       <div class="popup-accion-box">
         <div class="popup-accion-texto" id="popupAccionTexto">REGISTRASTE TU INGRESO</div>
-        <div class="popup-hora-exacta" id="popupHoraExacta">16:42:22</div>
+        <div class="popup-hora-exacta" id="popupHoraExacta">16:50:04</div>
       </div>
 
       <div class="popup-progress-track">
@@ -1092,7 +1064,7 @@
         video.classList.add("activa");
         document.getElementById("camaraPlaceholder").classList.add("oculta");
         document.getElementById("qrMira").classList.add("activa");
-        document.getElementById("lblModoCamara").textContent = "ACTIVA · VERTICAL";
+        document.getElementById("lblModoCamara").textContent = "ACTIVA";
 
         if (iniciarScanAutomatico) {
           activarLoopEscaneo();
