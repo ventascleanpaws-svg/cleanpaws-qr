@@ -189,7 +189,6 @@
       display: block;
     }
 
-    /* MARCO DE CAPTURA QR GRANDE Y ESTÉTICO */
     .qr-marco-grande {
       position: relative;
       z-index: 2;
@@ -483,6 +482,7 @@
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(249, 115, 22, 0.12);
     }
 
+    .popup-card.bloqueo,
     .popup-card.error {
       border-color: #ef4444;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(239, 68, 68, 0.12);
@@ -509,6 +509,7 @@
       color: #fb923c;
     }
 
+    .popup-card.bloqueo .popup-check-ring,
     .popup-card.error .popup-check-ring {
       background: rgba(239, 68, 68, 0.16);
       border-color: #ef4444;
@@ -533,6 +534,7 @@
       color: #fb923c;
     }
 
+    .popup-card.bloqueo .popup-top-tag,
     .popup-card.error .popup-top-tag {
       background: rgba(239, 68, 68, 0.18);
       color: #f87171;
@@ -566,6 +568,7 @@
       border-color: rgba(251, 146, 60, 0.32);
     }
 
+    .popup-card.bloqueo .popup-accion-box,
     .popup-card.error .popup-accion-box {
       background: rgba(239, 68, 68, 0.12);
       border-color: rgba(248, 113, 113, 0.32);
@@ -582,13 +585,14 @@
       color: #fdba74;
     }
 
+    .popup-card.bloqueo .popup-accion-texto,
     .popup-card.error .popup-accion-texto {
       color: #fca5a5;
     }
 
     .popup-hora-exacta {
       margin-top: 4px;
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 900;
       color: #38bdf8;
       font-variant-numeric: tabular-nums;
@@ -596,6 +600,11 @@
 
     .popup-card.salida .popup-hora-exacta {
       color: #fb923c;
+    }
+
+    .popup-card.bloqueo .popup-hora-exacta,
+    .popup-card.error .popup-hora-exacta {
+      color: #f87171;
     }
 
     .popup-progress-track {
@@ -618,6 +627,7 @@
       background: #f97316;
     }
 
+    .popup-card.bloqueo .popup-progress-bar,
     .popup-card.error .popup-progress-bar {
       background: #ef4444;
     }
@@ -729,7 +739,7 @@
     <section class="panel-codigo">
       <div class="scan-ready-row">
         <span class="scan-ready-badge">✅ LISTO PARA ESCANEAR (MODO <span id="lblModoActivo">AUTO</span>)</span>
-        <span id="lblEstadoTerminal" style="font-size:11px; color:#94a3b8;">Kiosco listo</span>
+        <span id="lblEstadoTerminal" style="font-size:11px; color:#94a3b8;">Bloqueo anti-doble: 2 min</span>
       </div>
 
       <div class="codigo-input-group">
@@ -810,6 +820,7 @@
     const STORAGE_URL_KEY = "cleanpaws_webapp_url";
     const STORAGE_KEY_TERMINAL = "cleanpaws_terminal_key";
     const URL_POR_DEFECTO = "";
+    const COOLDOWN_MS = 2 * 60 * 1000; // 2 minutos (120 segundos)
 
     const DIRECTORIO_PERSONAL = {
       "CP01": { nombre: "Daniel Huaman", cargo: "Administrativa" },
@@ -822,9 +833,8 @@
     let streamActivo = null;
     let escaneando = false;
     let rafId = null;
-    let ultimoCodigoEscaneado = "";
-    let tiempoUltimoEscaneo = 0;
     let popupTimer = null;
+    const ultimaMarcacionPorCodigo = {}; // { [codigo]: timestampMs }
 
     function obtenerUrlWebApp() {
       return (localStorage.getItem(STORAGE_URL_KEY) || URL_POR_DEFECTO || "").trim();
@@ -845,6 +855,16 @@
         nombre: nombreLimpio || (base ? base.nombre : ("Personal " + cod)),
         cargo: cargoLimpio || (base ? base.cargo : "CLEANPAWS")
       };
+    }
+
+    function formatearRestante(ms) {
+      const totalSeg = Math.max(1, Math.ceil(ms / 1000));
+      const min = Math.floor(totalSeg / 60);
+      const seg = totalSeg % 60;
+      if (min > 0) {
+        return min + "m " + String(seg).padStart(2, "0") + "s";
+      }
+      return seg + "s";
     }
 
     function actualizarReloj() {
@@ -873,14 +893,6 @@
         btn.classList.toggle("activo", btn.dataset.modo === modo);
       });
       document.getElementById("lblModoActivo").textContent = modo;
-      enfocarInputCodigo();
-    }
-
-    function enfocarInputCodigo() {
-      const inp = document.getElementById("txtCodigoManual");
-      if (inp && !document.querySelector(".modal-backdrop.open") && !document.getElementById("popupOverlay").classList.contains("visible")) {
-        inp.focus();
-      }
     }
 
     function mostrarVentanaFlotante(datos) {
@@ -894,9 +906,17 @@
       const horaEl = document.getElementById("popupHoraExacta");
       const bar = document.getElementById("popupProgressBar");
 
-      card.classList.remove("salida", "error");
+      card.classList.remove("salida", "bloqueo", "error");
 
-      if (datos.esError) {
+      if (datos.esBloqueo) {
+        card.classList.add("bloqueo");
+        ring.textContent = "⏱";
+        topTag.textContent = "MARCACIÓN RECIENTE";
+        nombreEl.textContent = datos.nombre;
+        metaEl.textContent = "Código: " + datos.codigo + (datos.cargo ? (" · " + datos.cargo) : "");
+        accionEl.textContent = "YA MARCASTE HACE MENOS DE 2 MIN";
+        horaEl.textContent = "Espera " + datos.restante;
+      } else if (datos.esError) {
         card.classList.add("error");
         ring.textContent = "!";
         topTag.textContent = "AVISO";
@@ -945,12 +965,22 @@
         popupTimer = null;
       }
       document.getElementById("popupOverlay").classList.remove("visible");
-      enfocarInputCodigo();
+      // No se hace .focus() en txtCodigoManual para no abrir el teclado de la tablet
     }
 
     function enviarMarcacion(codigoRaw) {
       const codigo = String(codigoRaw || "").trim().toUpperCase();
-      document.getElementById("txtCodigoManual").value = "";
+      const inputManual = document.getElementById("txtCodigoManual");
+      inputManual.value = "";
+      inputManual.blur();
+
+      const horaLocal = new Date().toLocaleTimeString("es-PE", {
+        timeZone: "America/Lima",
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
 
       if (!codigo) {
         mostrarVentanaFlotante({
@@ -963,15 +993,25 @@
         return;
       }
 
-      const horaLocal = new Date().toLocaleTimeString("es-PE", {
-        timeZone: "America/Lima",
-        hour12: false,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
-
       const emp = resolverEmpleado(codigo, "", "");
+      const ahoraMs = Date.now();
+      const ultimaMs = ultimaMarcacionPorCodigo[codigo] || 0;
+
+      if (ultimaMs && (ahoraMs - ultimaMs) < COOLDOWN_MS) {
+        const restanteMs = COOLDOWN_MS - (ahoraMs - ultimaMs);
+        mostrarVentanaFlotante({
+          esBloqueo: true,
+          nombre: emp.nombre,
+          codigo: emp.codigo,
+          cargo: emp.cargo,
+          restante: formatearRestante(restanteMs)
+        });
+        return;
+      }
+
+      // Reservar ventana de 2 minutos de inmediato para evitar doble envío rápido
+      ultimaMarcacionPorCodigo[codigo] = ahoraMs;
+
       const tipoInferido = modoActual === "AUTO" ? "INGRESO" : modoActual;
       const urlWebApp = obtenerUrlWebApp();
       const claveTerminal = obtenerClaveTerminal();
@@ -1025,6 +1065,7 @@
         const empRes = resolverEmpleado(codigo, res && res.empleado, res && res.cargo);
 
         if (res && res.ok === false) {
+          delete ultimaMarcacionPorCodigo[codigo];
           mostrarVentanaFlotante({
             esError: true,
             nombre: empRes.nombre,
@@ -1186,10 +1227,7 @@
 
           if (code && code.data) {
             const valor = String(code.data).trim().toUpperCase();
-            const ahoraMs = Date.now();
-            if (valor && (valor !== ultimoCodigoEscaneado || (ahoraMs - tiempoUltimoEscaneo) > 3500)) {
-              ultimoCodigoEscaneado = valor;
-              tiempoUltimoEscaneo = ahoraMs;
+            if (valor && !document.getElementById("popupOverlay").classList.contains("visible")) {
               enviarMarcacion(valor);
             }
           }
@@ -1208,7 +1246,6 @@
 
     function cerrarModalConfig() {
       document.getElementById("modalConfig").classList.remove("open");
-      enfocarInputCodigo();
     }
 
     function guardarConfiguracion() {
@@ -1225,7 +1262,6 @@
 
     function cerrarModalAdmin() {
       document.getElementById("modalAdmin").classList.remove("open");
-      enfocarInputCodigo();
     }
 
     function validarAccesoAdmin() {
@@ -1244,7 +1280,6 @@
       actualizarReloj();
       setInterval(actualizarReloj, 1000);
       listarCamaras();
-      enfocarInputCodigo();
     });
   </script>
 </body>
