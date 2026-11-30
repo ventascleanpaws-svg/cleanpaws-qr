@@ -9,7 +9,7 @@
     :root {
       --bg-outer: #090d16;
       --bg-panel: #111827;
-      --border: rgba(148, 163, 184, 0.2);
+      --border: rgba(148, 163, 184, 0.22);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --blue: #2563eb;
@@ -31,7 +31,7 @@
       width: 100%;
       height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at 85% 10%, #1e3a8a 0%, var(--bg-outer) 52%);
+      background: radial-gradient(circle at 80% 12%, #1e3a8a 0%, var(--bg-outer) 55%);
       color: var(--text-main);
       font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
       user-select: none;
@@ -76,9 +76,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .btn-top:hover {
@@ -90,8 +87,8 @@
       height: calc(100vh - 48px);
       padding: 12px 18px;
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 14px;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
       align-items: stretch;
     }
 
@@ -106,6 +103,8 @@
     .col-right {
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
       min-height: 0;
     }
 
@@ -120,7 +119,7 @@
     }
 
     .reloj-hora {
-      font-size: clamp(38px, 5.6vw, 62px);
+      font-size: clamp(38px, 5.4vw, 60px);
       font-weight: 900;
       line-height: 1.02;
       letter-spacing: 0.03em;
@@ -276,28 +275,45 @@
       padding: 0;
     }
 
-    /* CÁMARA QR */
-    .camara-card {
-      flex: 1;
-      min-height: 0;
-      background: rgba(15, 23, 42, 0.94);
+    /* ==========================================================
+       SCANNER QR EN PANTALLA VERTICAL (PORTRAIT)
+       ========================================================== */
+    .camara-vertical-card {
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      max-height: 100%;
+      background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
+      border-radius: 20px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      gap: 9px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
 
-    .camara-viewport {
+    .camara-header-mini {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      padding: 0 2px;
+    }
+
+    .camara-viewport-vertical {
       position: relative;
+      width: 100%;
       flex: 1;
-      min-height: 180px;
-      border-radius: 12px;
-      background: #050811;
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      min-height: 220px;
+      border-radius: 16px;
+      background: #04070f;
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -316,21 +332,25 @@
       display: none;
     }
 
-    video#qrVideo.activa { display: block; }
+    video#qrVideo.activa {
+      display: block;
+    }
 
-    .qr-mira {
+    .qr-mira-vertical {
       position: relative;
       z-index: 2;
-      width: 165px;
-      height: 165px;
-      border: 2.5px solid rgba(96, 165, 250, 0.85);
-      border-radius: 18px;
-      box-shadow: 0 0 0 999px rgba(5, 8, 17, 0.42);
+      width: 175px;
+      height: 215px;
+      border: 2.5px solid rgba(96, 165, 250, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 0 0 999px rgba(4, 7, 15, 0.45);
       display: none;
       pointer-events: none;
     }
 
-    .qr-mira.activa { display: block; }
+    .qr-mira-vertical.activa {
+      display: block;
+    }
 
     .camara-placeholder {
       position: relative;
@@ -341,7 +361,9 @@
       gap: 10px;
     }
 
-    .camara-placeholder.oculta { display: none; }
+    .camara-placeholder.oculta {
+      display: none;
+    }
 
     .camara-texto {
       font-size: 13px;
@@ -354,8 +376,8 @@
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 13px;
+      padding: 10px 16px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -368,7 +390,7 @@
     }
 
     .select-camara {
-      height: 38px;
+      height: 36px;
       border-radius: 9px;
       border: 1px solid #475569;
       background: #0f172a;
@@ -379,27 +401,29 @@
     }
 
     .btn-start-scan {
-      height: 38px;
+      height: 36px;
       border-radius: 9px;
       border: none;
       background: #2563eb;
       color: #ffffff;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 0 14px;
+      padding: 0 12px;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .btn-start-scan.detener { background: #dc2626; }
+    .btn-start-scan.detener {
+      background: #dc2626;
+    }
 
     /* ==========================================================
-       VENTANA FLOTANTE PROFESIONAL DE CONFIRMACIÓN
+       VENTANA FLOTANTE CON NOMBRE DEL PERSONAL
        ========================================================== */
     .popup-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.74);
       backdrop-filter: blur(7px);
       display: none;
       align-items: center;
@@ -419,17 +443,15 @@
     }
 
     .popup-card {
-      position: relative;
       width: 100%;
       max-width: 450px;
       background: linear-gradient(180deg, #162033 0%, #0f172a 100%);
       border: 2px solid #22c55e;
       border-radius: 24px;
-      padding: 26px 24px 20px 24px;
+      padding: 24px 22px 20px 22px;
       text-align: center;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(34, 197, 94, 0.12);
       color: #ffffff;
-      overflow: hidden;
     }
 
     .popup-card.salida {
@@ -442,43 +464,15 @@
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(239, 68, 68, 0.12);
     }
 
-    .popup-top-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      background: rgba(34, 197, 94, 0.18);
-      color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      margin-bottom: 14px;
-    }
-
-    .popup-card.salida .popup-top-tag {
-      background: rgba(249, 115, 22, 0.18);
-      color: #fb923c;
-      border-color: rgba(251, 146, 60, 0.35);
-    }
-
-    .popup-card.error .popup-top-tag {
-      background: rgba(239, 68, 68, 0.18);
-      color: #f87171;
-      border-color: rgba(248, 113, 113, 0.35);
-    }
-
     .popup-check-ring {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px auto;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px auto;
       border-radius: 999px;
       background: rgba(34, 197, 94, 0.16);
       border: 2px solid #22c55e;
       color: #4ade80;
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -497,15 +491,38 @@
       color: #f87171;
     }
 
+    .popup-top-tag {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      margin-bottom: 10px;
+    }
+
+    .popup-card.salida .popup-top-tag {
+      background: rgba(249, 115, 22, 0.18);
+      color: #fb923c;
+    }
+
+    .popup-card.error .popup-top-tag {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+    }
+
     .popup-nombre {
       margin: 0;
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 900;
       line-height: 1.18;
       color: #ffffff;
     }
 
-    .popup-meta {
+    .popup-codigo-cargo {
       margin-top: 5px;
       font-size: 12.5px;
       font-weight: 700;
@@ -513,7 +530,7 @@
     }
 
     .popup-accion-box {
-      margin: 16px auto 12px auto;
+      margin: 14px auto 10px auto;
       padding: 12px 14px;
       border-radius: 14px;
       background: rgba(34, 197, 94, 0.12);
@@ -549,8 +566,12 @@
       margin-top: 4px;
       font-size: 24px;
       font-weight: 900;
-      color: #ffffff;
+      color: #38bdf8;
       font-variant-numeric: tabular-nums;
+    }
+
+    .popup-card.salida .popup-hora-exacta {
+      color: #fb923c;
     }
 
     .popup-progress-track {
@@ -624,7 +645,7 @@
     @media (max-width: 900px) {
       html, body { height: auto; min-height: 100vh; overflow-y: auto; }
       .kiosco-stage { height: auto; min-height: calc(100vh - 48px); grid-template-columns: 1fr; }
-      .camara-viewport { min-height: 240px; }
+      .camara-vertical-card { max-width: 420px; height: 460px; }
     }
   </style>
 </head>
@@ -677,14 +698,19 @@
     </section>
 
     <section class="col-right">
-      <div class="camara-card">
-        <div class="camara-viewport" id="camaraViewport">
+      <div class="camara-vertical-card">
+        <div class="camara-header-mini">
+          <span>SCANNER QR · VERTICAL</span>
+          <span id="lblModoCamara">ESPERA</span>
+        </div>
+
+        <div class="camara-viewport-vertical" id="camaraViewport">
           <video id="qrVideo" playsinline muted></video>
           <canvas id="qrCanvas" style="display:none;"></canvas>
-          <div class="qr-mira" id="qrMira"></div>
+          <div class="qr-mira-vertical" id="qrMira"></div>
 
           <div class="camara-placeholder" id="camaraPlaceholder">
-            <div class="camara-texto" id="lblEstadoCamara">Cámara lista para iniciar</div>
+            <div class="camara-texto" id="lblEstadoCamara">Cámara vertical lista para iniciar</div>
             <button type="button" class="btn-cam-permiso" onclick="iniciarCamara(true)">Request Camera Permissions</button>
           </div>
         </div>
@@ -699,17 +725,17 @@
     </section>
   </main>
 
-  <!-- VENTANA FLOTANTE DE CONFIRMACIÓN -->
+  <!-- VENTANA FLOTANTE CON NOMBRE DEL PERSONAL -->
   <div class="popup-overlay" id="popupOverlay" onclick="cerrarPopup()">
     <div class="popup-card" id="popupCard" onclick="event.stopPropagation()">
-      <div class="popup-top-tag" id="popupTopTag">MARCACIÓN CONFIRMADA</div>
       <div class="popup-check-ring" id="popupCheckRing">✓</div>
+      <div class="popup-top-tag" id="popupTopTag">MARCACIÓN REGISTRADA</div>
       <h2 class="popup-nombre" id="popupNombre">Daniel Huaman</h2>
-      <div class="popup-meta" id="popupMeta">Código: CP01 · Administrativa</div>
+      <div class="popup-codigo-cargo" id="popupCodigoCargo">Código: CP01 · Administrativa</div>
 
       <div class="popup-accion-box">
         <div class="popup-accion-texto" id="popupAccionTexto">REGISTRASTE TU INGRESO</div>
-        <div class="popup-hora-exacta" id="popupHoraExacta">16:39:00</div>
+        <div class="popup-hora-exacta" id="popupHoraExacta">16:42:22</div>
       </div>
 
       <div class="popup-progress-track">
@@ -759,7 +785,7 @@
     const STORAGE_KEY_TERMINAL = "cleanpaws_terminal_key";
     const URL_POR_DEFECTO = "";
 
-    const DIRECTORIO_RAPIDO = {
+    const DIRECTORIO_PERSONAL = {
       "CP01": { nombre: "Daniel Huaman", cargo: "Administrativa" },
       "CP007": { nombre: "Christian Fernandez Linares", cargo: "Ayudante Planta" },
       "CP008": { nombre: "Dennis Gaspar Pinto", cargo: "Ayudante Planta" },
@@ -782,9 +808,17 @@
       return (localStorage.getItem(STORAGE_KEY_TERMINAL) || "").trim();
     }
 
-    function buscarDatosRapidos(codigo) {
+    function resolverEmpleado(codigo, nombreBackend, cargoBackend) {
       const cod = String(codigo || "").trim().toUpperCase();
-      return DIRECTORIO_RAPIDO[cod] || { nombre: "Trabajador " + cod, cargo: "Personal CLEANPAWS" };
+      const base = DIRECTORIO_PERSONAL[cod];
+      const nombreLimpio = String(nombreBackend || "").trim();
+      const cargoLimpio = String(cargoBackend || "").trim();
+
+      return {
+        codigo: cod,
+        nombre: nombreLimpio || (base ? base.nombre : ("Personal " + cod)),
+        cargo: cargoLimpio || (base ? base.cargo : "CLEANPAWS")
+      };
     }
 
     function actualizarReloj() {
@@ -826,10 +860,10 @@
     function mostrarVentanaFlotante(datos) {
       const overlay = document.getElementById("popupOverlay");
       const card = document.getElementById("popupCard");
-      const topTag = document.getElementById("popupTopTag");
       const ring = document.getElementById("popupCheckRing");
+      const topTag = document.getElementById("popupTopTag");
       const nombreEl = document.getElementById("popupNombre");
-      const metaEl = document.getElementById("popupMeta");
+      const metaEl = document.getElementById("popupCodigoCargo");
       const accionEl = document.getElementById("popupAccionTexto");
       const horaEl = document.getElementById("popupHoraExacta");
       const bar = document.getElementById("popupProgressBar");
@@ -838,25 +872,25 @@
 
       if (datos.esError) {
         card.classList.add("error");
-        topTag.textContent = "ATENCIÓN";
         ring.textContent = "!";
+        topTag.textContent = "AVISO";
         nombreEl.textContent = datos.nombre || datos.codigo || "Error de marcación";
-        metaEl.textContent = datos.meta || "";
+        metaEl.textContent = datos.codigo ? ("Código: " + datos.codigo) : "";
         accionEl.textContent = datos.mensajeError || "NO SE PUDO REGISTRAR";
         horaEl.textContent = datos.hora || "";
       } else if (datos.tipo === "SALIDA") {
         card.classList.add("salida");
-        topTag.textContent = "SALIDA REGISTRADA";
         ring.textContent = "↩";
+        topTag.textContent = "SALIDA REGISTRADA";
         nombreEl.textContent = datos.nombre;
-        metaEl.textContent = datos.meta;
+        metaEl.textContent = "Código: " + datos.codigo + (datos.cargo ? (" · " + datos.cargo) : "");
         accionEl.textContent = "REGISTRASTE TU SALIDA";
         horaEl.textContent = datos.hora;
       } else {
-        topTag.textContent = "INGRESO REGISTRADO";
         ring.textContent = "✓";
+        topTag.textContent = "INGRESO REGISTRADO";
         nombreEl.textContent = datos.nombre;
-        metaEl.textContent = datos.meta;
+        metaEl.textContent = "Código: " + datos.codigo + (datos.cargo ? (" · " + datos.cargo) : "");
         accionEl.textContent = "REGISTRASTE TU INGRESO";
         horaEl.textContent = datos.hora;
       }
@@ -896,8 +930,8 @@
         mostrarVentanaFlotante({
           esError: true,
           nombre: "Código vacío",
-          meta: "Escanea tu fotocheck o escribe tu código",
-          mensajeError: "INGRESA UN CÓDIGO VÁLIDO",
+          codigo: "",
+          mensajeError: "INGRESA O ESCANEA UN CÓDIGO",
           hora: ""
         });
         return;
@@ -911,7 +945,7 @@
         second: "2-digit"
       });
 
-      const infoBase = buscarDatosRapidos(codigo);
+      const emp = resolverEmpleado(codigo, "", "");
       const tipoInferido = modoActual === "AUTO" ? "INGRESO" : modoActual;
       const urlWebApp = obtenerUrlWebApp();
       const claveTerminal = obtenerClaveTerminal();
@@ -919,8 +953,9 @@
       if (!urlWebApp) {
         mostrarVentanaFlotante({
           tipo: tipoInferido,
-          nombre: infoBase.nombre,
-          meta: "Código: " + codigo + " · " + infoBase.cargo,
+          nombre: emp.nombre,
+          codigo: emp.codigo,
+          cargo: emp.cargo,
           hora: horaLocal
         });
         return;
@@ -943,8 +978,9 @@
         cleanup();
         mostrarVentanaFlotante({
           tipo: tipoInferido,
-          nombre: infoBase.nombre,
-          meta: "Código: " + codigo + " · " + infoBase.cargo,
+          nombre: emp.nombre,
+          codigo: emp.codigo,
+          cargo: emp.cargo,
           hora: horaLocal
         });
       }, 3500);
@@ -960,11 +996,13 @@
         resuelto = true;
         cleanup();
 
+        const empRes = resolverEmpleado(codigo, res && res.empleado, res && res.cargo);
+
         if (res && res.ok === false) {
           mostrarVentanaFlotante({
             esError: true,
-            nombre: (res && res.empleado) || infoBase.nombre,
-            meta: "Código: " + codigo,
+            nombre: empRes.nombre,
+            codigo: empRes.codigo,
             mensajeError: (res && res.mensaje) || "NO SE PUDO REGISTRAR",
             hora: horaLocal
           });
@@ -972,14 +1010,13 @@
         }
 
         const tipoFinal = ((res && res.tipo) || tipoInferido).toUpperCase();
-        const nombreFinal = (res && res.empleado) ? res.empleado : infoBase.nombre;
-        const cargoFinal = (res && res.cargo) ? res.cargo : infoBase.cargo;
         const horaFinal = (res && res.hora) ? res.hora : horaLocal;
 
         mostrarVentanaFlotante({
           tipo: tipoFinal,
-          nombre: nombreFinal,
-          meta: "Código: " + codigo + " · " + cargoFinal,
+          nombre: empRes.nombre,
+          codigo: empRes.codigo,
+          cargo: empRes.cargo,
           hora: horaFinal
         });
       };
@@ -991,8 +1028,9 @@
         cleanup();
         mostrarVentanaFlotante({
           tipo: tipoInferido,
-          nombre: infoBase.nombre,
-          meta: "Código: " + codigo + " · " + infoBase.cargo,
+          nombre: emp.nombre,
+          codigo: emp.codigo,
+          cargo: emp.cargo,
           hora: horaLocal
         });
       };
@@ -1035,8 +1073,8 @@
       const deviceId = document.getElementById("selCamara").value;
       const constraints = {
         video: deviceId
-          ? { deviceId: { exact: deviceId } }
-          : { facingMode: { ideal: "environment" } },
+          ? { deviceId: { exact: deviceId }, width: { ideal: 720 }, height: { ideal: 1280 } }
+          : { facingMode: { ideal: "environment" }, width: { ideal: 720 }, height: { ideal: 1280 } },
         audio: false
       };
 
@@ -1054,6 +1092,7 @@
         video.classList.add("activa");
         document.getElementById("camaraPlaceholder").classList.add("oculta");
         document.getElementById("qrMira").classList.add("activa");
+        document.getElementById("lblModoCamara").textContent = "ACTIVA · VERTICAL";
 
         if (iniciarScanAutomatico) {
           activarLoopEscaneo();
@@ -1076,6 +1115,7 @@
       document.getElementById("qrVideo").classList.remove("activa");
       document.getElementById("qrMira").classList.remove("activa");
       document.getElementById("camaraPlaceholder").classList.remove("oculta");
+      document.getElementById("lblModoCamara").textContent = "ESPERA";
 
       const btn = document.getElementById("btnToggleScan");
       btn.textContent = "Start Scanning";
@@ -1109,8 +1149,8 @@
         if (!escaneando || !streamActivo) return;
 
         if (video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR === "function") {
-          canvas.width = video.videoWidth || 640;
-          canvas.height = video.videoHeight || 480;
+          canvas.width = video.videoWidth || 480;
+          canvas.height = video.videoHeight || 640;
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
