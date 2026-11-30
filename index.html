@@ -7,9 +7,8 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
     :root {
-      --bg-outer: #0b1120;
+      --bg-outer: #090d16;
       --bg-panel: #111827;
-      --bg-card: #1e293b;
       --border: rgba(148, 163, 184, 0.2);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -19,8 +18,6 @@
       --green-hover: #15803d;
       --orange: #ea580c;
       --orange-hover: #c2410c;
-      --amber: #f59e0b;
-      --red: #dc2626;
     }
 
     * {
@@ -34,17 +31,17 @@
       width: 100%;
       height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg-outer) 55%);
+      background: radial-gradient(circle at 85% 10%, #1e3a8a 0%, var(--bg-outer) 52%);
       color: var(--text-main);
       font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
       user-select: none;
     }
 
-    /* TOPBAR COMPACTA */
+    /* TOPBAR */
     .topbar {
       height: 48px;
       padding: 0 18px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -70,12 +67,6 @@
       box-shadow: 0 0 8px #22c55e;
     }
 
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
     .btn-top {
       background: rgba(30, 41, 59, 0.95);
       color: #e2e8f0;
@@ -88,15 +79,13 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-top:hover {
       background: #334155;
-      border-color: #94a3b8;
     }
 
-    /* CONTENEDOR PRINCIPAL EN UNA SOLA PANTALLA */
+    /* LAYOUT EN UNA SOLA PANTALLA */
     .kiosco-stage {
       height: calc(100vh - 48px);
       padding: 12px 18px;
@@ -120,14 +109,14 @@
       min-height: 0;
     }
 
-    /* RELOJ Y HORARIO */
+    /* RELOJ */
     .reloj-card {
       background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.88));
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px 18px;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
     }
 
     .reloj-hora {
@@ -177,10 +166,9 @@
       letter-spacing: 0.04em;
       cursor: pointer;
       opacity: 0.72;
-      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .btn-modo:active { transform: scale(0.98); }
     .btn-modo.activo {
       opacity: 1;
       border-color: #ffffff;
@@ -194,7 +182,7 @@
     .modo-salida { background: var(--orange); }
     .modo-salida:hover { background: var(--orange-hover); }
 
-    /* PANEL DE MARCACIÓN RÁPIDA / CÓDIGO */
+    /* PANEL CÓDIGO */
     .panel-codigo {
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid var(--border);
@@ -248,7 +236,6 @@
       color: #64748b;
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.02em;
     }
 
     .input-codigo:focus {
@@ -267,11 +254,6 @@
       font-weight: 900;
       letter-spacing: 0.04em;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-    }
-
-    .btn-marcar:hover {
-      background: linear-gradient(135deg, #1d4ed8, #1e40af);
     }
 
     .panel-footer-links {
@@ -294,11 +276,7 @@
       padding: 0;
     }
 
-    .link-config:hover {
-      color: #ffffff;
-    }
-
-    /* PANEL DERECHO: CÁMARA QR */
+    /* CÁMARA QR */
     .camara-card {
       flex: 1;
       min-height: 0;
@@ -310,7 +288,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
     }
 
     .camara-viewport {
@@ -338,9 +316,7 @@
       display: none;
     }
 
-    video#qrVideo.activa {
-      display: block;
-    }
+    video#qrVideo.activa { display: block; }
 
     .qr-mira {
       position: relative;
@@ -354,9 +330,7 @@
       pointer-events: none;
     }
 
-    .qr-mira.activa {
-      display: block;
-    }
+    .qr-mira.activa { display: block; }
 
     .camara-placeholder {
       position: relative;
@@ -367,9 +341,7 @@
       gap: 10px;
     }
 
-    .camara-placeholder.oculta {
-      display: none;
-    }
+    .camara-placeholder.oculta { display: none; }
 
     .camara-texto {
       font-size: 13px;
@@ -386,10 +358,6 @@
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
-    }
-
-    .btn-cam-permiso:hover {
-      background: #1d4ed8;
     }
 
     .camara-controles {
@@ -423,163 +391,193 @@
       white-space: nowrap;
     }
 
-    .btn-start-scan.detener {
-      background: #dc2626;
-    }
+    .btn-start-scan.detener { background: #dc2626; }
 
     /* ==========================================================
-       PANTALLA FLOTANTE DE CONFIRMACIÓN DE MARCACIÓN
+       VENTANA FLOTANTE PROFESIONAL DE CONFIRMACIÓN
        ========================================================== */
-    .toast-overlay {
+    .popup-overlay {
       position: fixed;
       inset: 0;
       background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(7px);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 90;
+      z-index: 95;
       padding: 18px;
     }
 
-    .toast-overlay.visible {
+    .popup-overlay.visible {
       display: flex;
-      animation: fadeInToast 0.16s ease-out;
+      animation: popupFade 0.16s ease-out;
     }
 
-    @keyframes fadeInToast {
-      from { opacity: 0; transform: scale(0.96); }
+    @keyframes popupFade {
+      from { opacity: 0; transform: scale(0.95); }
       to { opacity: 1; transform: scale(1); }
     }
 
-    .toast-card {
+    .popup-card {
+      position: relative;
       width: 100%;
-      max-width: 440px;
-      background: #0f172a;
+      max-width: 450px;
+      background: linear-gradient(180deg, #162033 0%, #0f172a 100%);
       border: 2px solid #22c55e;
-      border-radius: 22px;
-      padding: 24px 22px;
+      border-radius: 24px;
+      padding: 26px 24px 20px 24px;
       text-align: center;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(34, 197, 94, 0.12);
       color: #ffffff;
+      overflow: hidden;
     }
 
-    .toast-card.salida {
+    .popup-card.salida {
       border-color: #f97316;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(249, 115, 22, 0.12);
     }
 
-    .toast-card.error {
+    .popup-card.error {
       border-color: #ef4444;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(239, 68, 68, 0.12);
     }
 
-    .toast-icon {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 12px auto;
+    .popup-top-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
       border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
       background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .popup-card.salida .popup-top-tag {
+      background: rgba(249, 115, 22, 0.18);
+      color: #fb923c;
+      border-color: rgba(251, 146, 60, 0.35);
+    }
+
+    .popup-card.error .popup-top-tag {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .popup-check-ring {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px auto;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
       border: 2px solid #22c55e;
       color: #4ade80;
-      font-size: 28px;
+      font-size: 32px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .toast-card.salida .toast-icon {
-      background: rgba(249, 115, 22, 0.18);
+    .popup-card.salida .popup-check-ring {
+      background: rgba(249, 115, 22, 0.16);
       border-color: #f97316;
       color: #fb923c;
     }
 
-    .toast-card.error .toast-icon {
-      background: rgba(239, 68, 68, 0.18);
+    .popup-card.error .popup-check-ring {
+      background: rgba(239, 68, 68, 0.16);
       border-color: #ef4444;
       color: #f87171;
     }
 
-    .toast-tipo-pill {
-      display: inline-block;
-      padding: 3px 12px;
-      border-radius: 999px;
-      font-size: 11px;
+    .popup-nombre {
+      margin: 0;
+      font-size: 24px;
       font-weight: 900;
-      letter-spacing: 0.06em;
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      margin-bottom: 8px;
+      line-height: 1.18;
+      color: #ffffff;
     }
 
-    .toast-card.salida .toast-tipo-pill {
-      background: rgba(249, 115, 22, 0.2);
+    .popup-meta {
+      margin-top: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .popup-accion-box {
+      margin: 16px auto 12px auto;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+    }
+
+    .popup-card.salida .popup-accion-box {
+      background: rgba(249, 115, 22, 0.12);
+      border-color: rgba(251, 146, 60, 0.32);
+    }
+
+    .popup-card.error .popup-accion-box {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(248, 113, 113, 0.32);
+    }
+
+    .popup-accion-texto {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #86efac;
+    }
+
+    .popup-card.salida .popup-accion-texto {
       color: #fdba74;
     }
 
-    .toast-card.error .toast-tipo-pill {
-      background: rgba(239, 68, 68, 0.2);
+    .popup-card.error .popup-accion-texto {
       color: #fca5a5;
     }
 
-    .toast-titulo {
-      margin: 0;
-      font-size: 20px;
+    .popup-hora-exacta {
+      margin-top: 4px;
+      font-size: 24px;
       font-weight: 900;
-      line-height: 1.25;
-    }
-
-    .toast-empleado {
-      margin: 8px 0 4px 0;
-      font-size: 16px;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-
-    .toast-hora {
-      margin: 8px 0 14px 0;
-      font-size: 26px;
-      font-weight: 900;
-      color: #38bdf8;
+      color: #ffffff;
       font-variant-numeric: tabular-nums;
     }
 
-    .toast-card.salida .toast-hora {
-      color: #fb923c;
-    }
-
-    .toast-bar-wrap {
+    .popup-progress-track {
       width: 100%;
       height: 5px;
-      background: rgba(148, 163, 184, 0.2);
+      background: rgba(148, 163, 184, 0.18);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-top: 14px;
     }
 
-    .toast-bar-fill {
+    .popup-progress-bar {
       height: 100%;
       width: 100%;
       background: #22c55e;
       transition: width linear;
     }
 
-    .toast-card.salida .toast-bar-fill {
+    .popup-card.salida .popup-progress-bar {
       background: #f97316;
     }
 
-    .toast-btn-ok {
-      width: 100%;
-      height: 40px;
-      border-radius: 10px;
-      border: none;
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
+    .popup-card.error .popup-progress-bar {
+      background: #ef4444;
     }
 
-    /* MODAL CONFIG / ADMIN */
+    /* MODALES AUXILIARES */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -591,9 +589,7 @@
       padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       width: 100%;
@@ -603,33 +599,13 @@
       border-radius: 16px;
       padding: 18px;
       color: #f8fafc;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
-    .modal-box h3 {
-      margin: 0 0 6px 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
+    .modal-box h3 { margin: 0 0 6px 0; font-size: 16px; font-weight: 800; }
+    .modal-box p { margin: 0 0 12px 0; font-size: 12px; color: var(--text-muted); }
 
-    .modal-box p {
-      margin: 0 0 12px 0;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .field {
-      margin-bottom: 10px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-    }
-
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
     .field input {
       width: 100%;
       height: 36px;
@@ -641,50 +617,14 @@
       font-size: 12.5px;
     }
 
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .btn-m-cancel { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-m-save { background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
 
-    .btn-m-cancel {
-      background: #334155;
-      color: #f8fafc;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-m-save {
-      background: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* RESPONSIVE PARA TABLET VERTICAL O PANTALLAS CORTAS */
     @media (max-width: 900px) {
-      html, body {
-        height: auto;
-        min-height: 100vh;
-        overflow-y: auto;
-      }
-      .kiosco-stage {
-        height: auto;
-        min-height: calc(100vh - 48px);
-        grid-template-columns: 1fr;
-      }
-      .camara-viewport {
-        min-height: 240px;
-      }
+      html, body { height: auto; min-height: 100vh; overflow-y: auto; }
+      .kiosco-stage { height: auto; min-height: calc(100vh - 48px); grid-template-columns: 1fr; }
+      .camara-viewport { min-height: 240px; }
     }
   </style>
 </head>
@@ -694,13 +634,10 @@
       <span class="status-dot" title="Kiosco activo"></span>
       <span>CLEANPAWS · KIOSCO QR</span>
     </div>
-    <div class="topbar-right">
-      <button type="button" class="btn-top" onclick="abrirModalAdmin()">🔒 Acceso Administrador</button>
-    </div>
+    <button type="button" class="btn-top" onclick="abrirModalAdmin()">🔒 Acceso Administrador</button>
   </header>
 
   <main class="kiosco-stage">
-    <!-- COLUMNA IZQUIERDA: RELOJ, MODOS Y MARCACIÓN -->
     <section class="col-left">
       <div class="reloj-card">
         <div class="reloj-hora" id="relojHora">--:--:--</div>
@@ -717,7 +654,7 @@
       <div class="panel-codigo">
         <div class="scan-ready-row">
           <span class="scan-ready-badge">✅ LISTO PARA ESCANEAR (MODO <span id="lblModoActivo">AUTO</span>)</span>
-          <span id="lblEstadoConexion" style="font-size:11px; color:#94a3b8;">Apps Script listo</span>
+          <span id="lblEstadoTerminal" style="font-size:11px; color:#94a3b8;">Kiosco listo</span>
         </div>
 
         <div class="codigo-input-group">
@@ -725,7 +662,7 @@
             type="text"
             id="txtCodigoManual"
             class="input-codigo"
-            placeholder="CÓDIGO MANUAL (EJ. CP007)"
+            placeholder="CÓDIGO MANUAL (EJ. CP005)"
             autocomplete="off"
             onkeydown="if(event.key==='Enter') enviarMarcacion(this.value)"
           />
@@ -733,13 +670,12 @@
         </div>
 
         <div class="panel-footer-links">
-          <span>Escanea tu QR o escribe tu código y presiona Enter</span>
+          <span>Escanea tu QR o ingresa tu código</span>
           <button type="button" class="link-config" onclick="abrirModalConfig()">Cambiar URL / Clave de terminal</button>
         </div>
       </div>
     </section>
 
-    <!-- COLUMNA DERECHA: CÁMARA QR -->
     <section class="col-right">
       <div class="camara-card">
         <div class="camara-viewport" id="camaraViewport">
@@ -763,26 +699,30 @@
     </section>
   </main>
 
-  <!-- PANTALLA FLOTANTE DE CONFIRMACIÓN -->
-  <div class="toast-overlay" id="toastOverlay" onclick="cerrarToast()">
-    <div class="toast-card" id="toastCard" onclick="event.stopPropagation()">
-      <div class="toast-icon" id="toastIcon">✓</div>
-      <div class="toast-tipo-pill" id="toastPill">INGRESO REGISTRADO</div>
-      <h2 class="toast-titulo" id="toastTitulo">Ingresaste tu INGRESO</h2>
-      <div class="toast-empleado" id="toastEmpleado">Trabajador · CP007</div>
-      <div class="toast-hora" id="toastHora">a las 16:35:00</div>
-      <div class="toast-bar-wrap">
-        <div class="toast-bar-fill" id="toastBarFill"></div>
+  <!-- VENTANA FLOTANTE DE CONFIRMACIÓN -->
+  <div class="popup-overlay" id="popupOverlay" onclick="cerrarPopup()">
+    <div class="popup-card" id="popupCard" onclick="event.stopPropagation()">
+      <div class="popup-top-tag" id="popupTopTag">MARCACIÓN CONFIRMADA</div>
+      <div class="popup-check-ring" id="popupCheckRing">✓</div>
+      <h2 class="popup-nombre" id="popupNombre">Daniel Huaman</h2>
+      <div class="popup-meta" id="popupMeta">Código: CP01 · Administrativa</div>
+
+      <div class="popup-accion-box">
+        <div class="popup-accion-texto" id="popupAccionTexto">REGISTRASTE TU INGRESO</div>
+        <div class="popup-hora-exacta" id="popupHoraExacta">16:39:00</div>
       </div>
-      <button type="button" class="toast-btn-ok" onclick="cerrarToast()">Aceptar</button>
+
+      <div class="popup-progress-track">
+        <div class="popup-progress-bar" id="popupProgressBar"></div>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL CONFIGURACIÓN URL / CLAVE -->
+  <!-- MODAL CONFIGURACIÓN -->
   <div class="modal-backdrop" id="modalConfig">
     <div class="modal-box">
       <h3>Configuración de Terminal</h3>
-      <p>Guarda la URL de tu implementación Web App de Google Apps Script y tu clave de terminal.</p>
+      <p>Guarda la URL Web App de Google Apps Script y la clave de terminal.</p>
       <div class="field">
         <label for="cfgUrlWebApp">URL Web App (Apps Script)</label>
         <input type="url" id="cfgUrlWebApp" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -798,11 +738,11 @@
     </div>
   </div>
 
-  <!-- MODAL ACCESO ADMINISTRADOR -->
+  <!-- MODAL ADMIN -->
   <div class="modal-backdrop" id="modalAdmin">
     <div class="modal-box">
       <h3>Acceso Administrador</h3>
-      <p>Ingresa el PIN para abrir el panel de asistencia y planilla.</p>
+      <p>Ingresa tu PIN para abrir el panel de control y planilla.</p>
       <div class="field">
         <label for="txtPinAdmin">PIN de Administrador</label>
         <input type="password" id="txtPinAdmin" placeholder="••••" onkeydown="if(event.key==='Enter') validarAccesoAdmin()" />
@@ -817,7 +757,14 @@
   <script>
     const STORAGE_URL_KEY = "cleanpaws_webapp_url";
     const STORAGE_KEY_TERMINAL = "cleanpaws_terminal_key";
-    const URL_POR_DEFECTO = ""; // Pega aquí tu URL .../exec si deseas fijarla por defecto
+    const URL_POR_DEFECTO = "";
+
+    const DIRECTORIO_RAPIDO = {
+      "CP01": { nombre: "Daniel Huaman", cargo: "Administrativa" },
+      "CP007": { nombre: "Christian Fernandez Linares", cargo: "Ayudante Planta" },
+      "CP008": { nombre: "Dennis Gaspar Pinto", cargo: "Ayudante Planta" },
+      "CP009": { nombre: "Yohan Henriquez Luna Rivero", cargo: "Ayudante Planta" }
+    };
 
     let modoActual = "AUTO";
     let streamActivo = null;
@@ -825,7 +772,7 @@
     let rafId = null;
     let ultimoCodigoEscaneado = "";
     let tiempoUltimoEscaneo = 0;
-    let toastTimer = null;
+    let popupTimer = null;
 
     function obtenerUrlWebApp() {
       return (localStorage.getItem(STORAGE_URL_KEY) || URL_POR_DEFECTO || "").trim();
@@ -835,17 +782,19 @@
       return (localStorage.getItem(STORAGE_KEY_TERMINAL) || "").trim();
     }
 
+    function buscarDatosRapidos(codigo) {
+      const cod = String(codigo || "").trim().toUpperCase();
+      return DIRECTORIO_RAPIDO[cod] || { nombre: "Trabajador " + cod, cargo: "Personal CLEANPAWS" };
+    }
+
     function actualizarReloj() {
       const ahora = new Date();
       const optsHora = { timeZone: "America/Lima", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" };
       const optsFecha = { timeZone: "America/Lima", weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" };
 
-      const horaStr = ahora.toLocaleTimeString("es-PE", optsHora);
-      const fechaRaw = ahora.toLocaleDateString("es-PE", optsFecha);
-      const fechaStr = fechaRaw.charAt(0).toUpperCase() + fechaRaw.slice(1);
-
-      document.getElementById("relojHora").textContent = horaStr;
-      document.getElementById("relojFecha").textContent = fechaStr;
+      document.getElementById("relojHora").textContent = ahora.toLocaleTimeString("es-PE", optsHora);
+      const fRaw = ahora.toLocaleDateString("es-PE", optsFecha);
+      document.getElementById("relojFecha").textContent = fRaw.charAt(0).toUpperCase() + fRaw.slice(1);
 
       const diaSemana = new Date(ahora.toLocaleString("en-US", { timeZone: "America/Lima" })).getDay();
       const badge = document.getElementById("turnoBadge");
@@ -869,40 +818,50 @@
 
     function enfocarInputCodigo() {
       const inp = document.getElementById("txtCodigoManual");
-      if (inp && !document.querySelector(".modal-backdrop.open") && !document.getElementById("toastOverlay").classList.contains("visible")) {
+      if (inp && !document.querySelector(".modal-backdrop.open") && !document.getElementById("popupOverlay").classList.contains("visible")) {
         inp.focus();
       }
     }
 
-    function mostrarPantallaFlotante(opts) {
-      const overlay = document.getElementById("toastOverlay");
-      const card = document.getElementById("toastCard");
-      const icon = document.getElementById("toastIcon");
-      const pill = document.getElementById("toastPill");
-      const titulo = document.getElementById("toastTitulo");
-      const empleado = document.getElementById("toastEmpleado");
-      const hora = document.getElementById("toastHora");
-      const bar = document.getElementById("toastBarFill");
+    function mostrarVentanaFlotante(datos) {
+      const overlay = document.getElementById("popupOverlay");
+      const card = document.getElementById("popupCard");
+      const topTag = document.getElementById("popupTopTag");
+      const ring = document.getElementById("popupCheckRing");
+      const nombreEl = document.getElementById("popupNombre");
+      const metaEl = document.getElementById("popupMeta");
+      const accionEl = document.getElementById("popupAccionTexto");
+      const horaEl = document.getElementById("popupHoraExacta");
+      const bar = document.getElementById("popupProgressBar");
 
       card.classList.remove("salida", "error");
-      if (opts.esError) {
+
+      if (datos.esError) {
         card.classList.add("error");
-        icon.textContent = "!";
-        pill.textContent = "AVISO";
-      } else if (opts.tipo === "SALIDA") {
+        topTag.textContent = "ATENCIÓN";
+        ring.textContent = "!";
+        nombreEl.textContent = datos.nombre || datos.codigo || "Error de marcación";
+        metaEl.textContent = datos.meta || "";
+        accionEl.textContent = datos.mensajeError || "NO SE PUDO REGISTRAR";
+        horaEl.textContent = datos.hora || "";
+      } else if (datos.tipo === "SALIDA") {
         card.classList.add("salida");
-        icon.textContent = "↩";
-        pill.textContent = "SALIDA REGISTRADA";
+        topTag.textContent = "SALIDA REGISTRADA";
+        ring.textContent = "↩";
+        nombreEl.textContent = datos.nombre;
+        metaEl.textContent = datos.meta;
+        accionEl.textContent = "REGISTRASTE TU SALIDA";
+        horaEl.textContent = datos.hora;
       } else {
-        icon.textContent = "✓";
-        pill.textContent = "INGRESO REGISTRADO";
+        topTag.textContent = "INGRESO REGISTRADO";
+        ring.textContent = "✓";
+        nombreEl.textContent = datos.nombre;
+        metaEl.textContent = datos.meta;
+        accionEl.textContent = "REGISTRASTE TU INGRESO";
+        horaEl.textContent = datos.hora;
       }
 
-      titulo.textContent = opts.titulo || "Marcación registrada";
-      empleado.textContent = opts.empleado || "";
-      hora.textContent = opts.hora ? ("a las " + opts.hora) : "";
-
-      if (toastTimer) clearTimeout(toastTimer);
+      if (popupTimer) clearTimeout(popupTimer);
       bar.style.transition = "none";
       bar.style.width = "100%";
 
@@ -910,39 +869,41 @@
 
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          bar.style.transition = "width 3200ms linear";
+          bar.style.transition = "width 3000ms linear";
           bar.style.width = "0%";
         });
       });
 
-      toastTimer = setTimeout(function () {
-        cerrarToast();
-      }, 3200);
+      popupTimer = setTimeout(function () {
+        cerrarPopup();
+      }, 3000);
     }
 
-    function cerrarToast() {
-      if (toastTimer) {
-        clearTimeout(toastTimer);
-        toastTimer = null;
+    function cerrarPopup() {
+      if (popupTimer) {
+        clearTimeout(popupTimer);
+        popupTimer = null;
       }
-      document.getElementById("toastOverlay").classList.remove("visible");
+      document.getElementById("popupOverlay").classList.remove("visible");
       enfocarInputCodigo();
     }
 
     function enviarMarcacion(codigoRaw) {
       const codigo = String(codigoRaw || "").trim().toUpperCase();
+      document.getElementById("txtCodigoManual").value = "";
+
       if (!codigo) {
-        mostrarPantallaFlotante({
+        mostrarVentanaFlotante({
           esError: true,
-          titulo: "Código vacío",
-          empleado: "Escanea un fotocheck QR o ingresa un código.",
+          nombre: "Código vacío",
+          meta: "Escanea tu fotocheck o escribe tu código",
+          mensajeError: "INGRESA UN CÓDIGO VÁLIDO",
           hora: ""
         });
         return;
       }
 
-      const ahora = new Date();
-      const horaLocal = ahora.toLocaleTimeString("es-PE", {
+      const horaLocal = new Date().toLocaleTimeString("es-PE", {
         timeZone: "America/Lima",
         hour12: false,
         hour: "2-digit",
@@ -950,17 +911,16 @@
         second: "2-digit"
       });
 
+      const infoBase = buscarDatosRapidos(codigo);
+      const tipoInferido = modoActual === "AUTO" ? "INGRESO" : modoActual;
       const urlWebApp = obtenerUrlWebApp();
       const claveTerminal = obtenerClaveTerminal();
 
-      document.getElementById("txtCodigoManual").value = "";
-
       if (!urlWebApp) {
-        const tipoSimulado = modoActual === "AUTO" ? "INGRESO" : modoActual;
-        mostrarPantallaFlotante({
-          tipo: tipoSimulado,
-          titulo: "Registraste tu " + tipoSimulado,
-          empleado: "Código: " + codigo + " (Configura la URL en Ajustes para guardar en Sheets)",
+        mostrarVentanaFlotante({
+          tipo: tipoInferido,
+          nombre: infoBase.nombre,
+          meta: "Código: " + codigo + " · " + infoBase.cargo,
           hora: horaLocal
         });
         return;
@@ -972,7 +932,6 @@
       });
       if (claveTerminal) params.append("key", claveTerminal);
 
-      // Petición JSONP o fetch hacia Google Apps Script Web App
       const callbackName = "cbKiosco_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       const scriptEl = document.createElement("script");
       params.append("callback", callbackName);
@@ -982,14 +941,13 @@
         if (resuelto) return;
         resuelto = true;
         cleanup();
-        const tipoFinal = modoActual === "AUTO" ? "INGRESO" : modoActual;
-        mostrarPantallaFlotante({
-          tipo: tipoFinal,
-          titulo: "Registraste tu " + tipoFinal,
-          empleado: "Código: " + codigo,
+        mostrarVentanaFlotante({
+          tipo: tipoInferido,
+          nombre: infoBase.nombre,
+          meta: "Código: " + codigo + " · " + infoBase.cargo,
           hora: horaLocal
         });
-      }, 4500);
+      }, 3500);
 
       function cleanup() {
         clearTimeout(timeoutFallback);
@@ -1003,24 +961,26 @@
         cleanup();
 
         if (res && res.ok === false) {
-          mostrarPantallaFlotante({
+          mostrarVentanaFlotante({
             esError: true,
-            titulo: "No se pudo registrar",
-            empleado: (res.empleado ? res.empleado + " · " : "") + (res.mensaje || codigo),
+            nombre: (res && res.empleado) || infoBase.nombre,
+            meta: "Código: " + codigo,
+            mensajeError: (res && res.mensaje) || "NO SE PUDO REGISTRAR",
             hora: horaLocal
           });
           return;
         }
 
-        const tipoMarcado = ((res && res.tipo) || (modoActual === "AUTO" ? "INGRESO" : modoActual)).toUpperCase();
-        const nombreEmp = (res && res.empleado) ? (res.empleado + " (" + codigo + ")") : ("Código: " + codigo);
-        const horaReg = (res && res.hora) ? res.hora : horaLocal;
+        const tipoFinal = ((res && res.tipo) || tipoInferido).toUpperCase();
+        const nombreFinal = (res && res.empleado) ? res.empleado : infoBase.nombre;
+        const cargoFinal = (res && res.cargo) ? res.cargo : infoBase.cargo;
+        const horaFinal = (res && res.hora) ? res.hora : horaLocal;
 
-        mostrarPantallaFlotante({
-          tipo: tipoMarcado,
-          titulo: "Registraste tu " + tipoMarcado,
-          empleado: nombreEmp,
-          hora: horaReg
+        mostrarVentanaFlotante({
+          tipo: tipoFinal,
+          nombre: nombreFinal,
+          meta: "Código: " + codigo + " · " + cargoFinal,
+          hora: horaFinal
         });
       };
 
@@ -1029,11 +989,10 @@
         if (resuelto) return;
         resuelto = true;
         cleanup();
-        const tipoFinal = modoActual === "AUTO" ? "INGRESO" : modoActual;
-        mostrarPantallaFlotante({
-          tipo: tipoFinal,
-          titulo: "Registraste tu " + tipoFinal,
-          empleado: "Código: " + codigo,
+        mostrarVentanaFlotante({
+          tipo: tipoInferido,
+          nombre: infoBase.nombre,
+          meta: "Código: " + codigo + " · " + infoBase.cargo,
           hora: horaLocal
         });
       };
@@ -1058,14 +1017,10 @@
         if (prev && Array.from(sel.options).some(function (o) { return o.value === prev; })) {
           sel.value = prev;
         } else if (cams.length > 0) {
-          const trasera = cams.find(function (c) {
-            return /back|rear|environment|trasera/i.test(c.label || "");
-          });
+          const trasera = cams.find(function (c) { return /back|rear|environment|trasera/i.test(c.label || ""); });
           sel.value = trasera ? trasera.deviceId : cams[0].deviceId;
         }
-      } catch (e) {
-        console.warn(e);
-      }
+      } catch (e) {}
     }
 
     async function iniciarCamara(iniciarScanAutomatico) {
@@ -1086,7 +1041,7 @@
       };
 
       try {
-        lbl.textContent = "Solicitando acceso a cámara...";
+        lbl.textContent = "Solicitando permiso de cámara...";
         const stream = await navigator.mediaDevices.getUserMedia(constraints);
         streamActivo = stream;
 
@@ -1118,8 +1073,7 @@
         streamActivo.getTracks().forEach(function (t) { t.stop(); });
         streamActivo = null;
       }
-      const video = document.getElementById("qrVideo");
-      video.classList.remove("activa");
+      document.getElementById("qrVideo").classList.remove("activa");
       document.getElementById("qrMira").classList.remove("activa");
       document.getElementById("camaraPlaceholder").classList.remove("oculta");
 
@@ -1129,9 +1083,7 @@
     }
 
     function cambiarCamaraSeleccionada() {
-      if (streamActivo) {
-        iniciarCamara(escaneando);
-      }
+      if (streamActivo) iniciarCamara(escaneando);
     }
 
     async function toggleEscaneo() {
@@ -1176,7 +1128,6 @@
             }
           }
         }
-
         rafId = requestAnimationFrame(tick);
       }
 
@@ -1195,25 +1146,15 @@
     }
 
     function guardarConfiguracion() {
-      const url = document.getElementById("cfgUrlWebApp").value.trim();
-      const clave = document.getElementById("cfgClaveTerminal").value.trim();
-      localStorage.setItem(STORAGE_URL_KEY, url);
-      localStorage.setItem(STORAGE_KEY_TERMINAL, clave);
+      localStorage.setItem(STORAGE_URL_KEY, document.getElementById("cfgUrlWebApp").value.trim());
+      localStorage.setItem(STORAGE_KEY_TERMINAL, document.getElementById("cfgClaveTerminal").value.trim());
       cerrarModalConfig();
-      mostrarPantallaFlotante({
-        tipo: "INGRESO",
-        titulo: "Configuración guardada",
-        empleado: url ? "URL de terminal actualizada correctamente." : "URL vacía (modo vista previa local).",
-        hora: ""
-      });
     }
 
     function abrirModalAdmin() {
       document.getElementById("txtPinAdmin").value = "";
       document.getElementById("modalAdmin").classList.add("open");
-      setTimeout(function () {
-        document.getElementById("txtPinAdmin").focus();
-      }, 50);
+      setTimeout(function () { document.getElementById("txtPinAdmin").focus(); }, 50);
     }
 
     function cerrarModalAdmin() {
@@ -1223,16 +1164,13 @@
 
     function validarAccesoAdmin() {
       const pin = document.getElementById("txtPinAdmin").value.trim();
-      if (!pin) {
-        alert("Ingresa el PIN de administrador.");
-        return;
-      }
+      if (!pin) return alert("Ingresa el PIN de administrador.");
       const urlWebApp = obtenerUrlWebApp();
       if (urlWebApp) {
         const sep = urlWebApp.indexOf("?") >= 0 ? "&" : "?";
         window.location.href = urlWebApp + sep + "admin=1&pin=" + encodeURIComponent(pin);
       } else {
-        alert("Configura primero la URL de tu Web App en 'Cambiar URL / Clave de terminal'.");
+        alert("Configura primero la URL Web App en 'Cambiar URL / Clave de terminal'.");
       }
     }
 
