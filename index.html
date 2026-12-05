@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CLEANPAWS · Kiosco QR</title>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js](https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js)"></script>
   <style>
     :root {
       --bg-outer: #090d16;
@@ -820,7 +820,7 @@
       <p>Guarda la URL Web App de Google Apps Script y la clave de terminal.</p>
       <div class="field">
         <label for="cfgUrlWebApp">URL Web App (Apps Script)</label>
-        <input type="url" id="cfgUrlWebApp" placeholder="https://script.google.com/macros/s/.../exec" />
+        <input type="url" id="cfgUrlWebApp" placeholder="[https://script.google.com/macros/s/.../exec](https://script.google.com/macros/s/.../exec)" />
       </div>
       <div class="field">
         <label for="cfgClaveTerminal">Clave de terminal (opcional)</label>
@@ -853,7 +853,7 @@
     const STORAGE_URL_KEY = "cleanpaws_webapp_url";
     const STORAGE_KEY_TERMINAL = "cleanpaws_terminal_key";
     const URL_POR_DEFECTO = "";
-    const COOLDOWN_MS = 2 * 60 * 1000; // 2 minutos (120 segundos)
+    const COOLDOWN_MS = 2 * 60 * 1000;
 
     const DIRECTORIO_PERSONAL = {
       "CP001": { nombre: "Daniel Huaman", cargo: "Administrativa" },
@@ -868,7 +868,7 @@
     let escaneando = false;
     let rafId = null;
     let popupTimer = null;
-    const ultimaMarcacionPorCodigo = {}; // { [codigo]: timestampMs }
+    const ultimaMarcacionPorCodigo = {};
 
     function normalizarCodigoPersonal(codigoRaw) {
       let limpio = String(codigoRaw || "").trim().toUpperCase();
@@ -1332,6 +1332,3 @@
   </script>
 </body>
 </html>
-```[cite: 16]
-
-¿También quieres el código completo actualizado del archivo `.gs` (`doGet` con soporte JSONP y normalización de código en backend) para que todo quede sincronizado de punta a punta?
