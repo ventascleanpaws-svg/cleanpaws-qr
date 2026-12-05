@@ -348,7 +348,7 @@
     .modo-salida { background: var(--orange); }
     .modo-salida:hover { background: var(--orange-hover); }
 
-    /* 4. CÓDIGO MANUAL */
+    /* 4. CÓDIGO MANUAL CON PREFIJO CP FIJO */
     .panel-codigo {
       background: rgba(15, 23, 42, 0.94);
       border: 1px solid var(--border);
@@ -385,29 +385,58 @@
       gap: 8px;
     }
 
-    .input-codigo {
+    .codigo-input-wrap {
+      display: flex;
+      align-items: center;
       height: 42px;
       border-radius: 10px;
       border: 1.5px solid #475569;
       background: #0f172a;
+      overflow: hidden;
+    }
+
+    .codigo-input-wrap:focus-within {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+
+    .prefijo-cp {
+      height: 100%;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(37, 99, 235, 0.22);
+      border-right: 1px solid rgba(148, 163, 184, 0.28);
+      color: #93c5fd;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      user-select: none;
+    }
+
+    .input-codigo {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
       color: #ffffff;
       font-size: 15px;
       font-weight: 800;
       padding: 0 12px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
     }
 
     .input-codigo::placeholder {
       color: #64748b;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
     }
 
     .input-codigo:focus {
       outline: none;
-      border-color: #60a5fa;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
     }
 
     .btn-marcar {
@@ -743,19 +772,23 @@
       </div>
 
       <div class="codigo-input-group">
-        <input
-          type="text"
-          id="txtCodigoManual"
-          class="input-codigo"
-          placeholder="CÓDIGO MANUAL (EJ. CP005)"
-          autocomplete="off"
-          onkeydown="if(event.key==='Enter') enviarMarcacion(this.value)"
-        />
+        <div class="codigo-input-wrap">
+          <span class="prefijo-cp">CP</span>
+          <input
+            type="text"
+            id="txtCodigoManual"
+            class="input-codigo"
+            inputmode="numeric"
+            placeholder="009"
+            autocomplete="off"
+            onkeydown="if(event.key==='Enter') enviarMarcacion(this.value)"
+          />
+        </div>
         <button type="button" class="btn-marcar" onclick="enviarMarcacion(document.getElementById('txtCodigoManual').value)">MARCAR</button>
       </div>
 
       <div class="panel-footer-links">
-        <span>Escanea tu QR o ingresa tu código</span>
+        <span>Escanea tu QR o digita solo el número (ej. 009)</span>
         <button type="button" class="link-config" onclick="abrirModalConfig()">Cambiar URL / Clave de terminal</button>
       </div>
     </section>
@@ -767,7 +800,7 @@
       <div class="popup-check-ring" id="popupCheckRing">✓</div>
       <div class="popup-top-tag" id="popupTopTag">MARCACIÓN REGISTRADA</div>
       <h2 class="popup-nombre" id="popupNombre">Daniel Huaman</h2>
-      <div class="popup-codigo-cargo" id="popupCodigoCargo">Código: CP01 · Administrativa</div>
+      <div class="popup-codigo-cargo" id="popupCodigoCargo">Código: CP001 · Administrativa</div>
 
       <div class="popup-accion-box">
         <div class="popup-accion-texto" id="popupAccionTexto">REGISTRASTE TU INGRESO</div>
@@ -819,10 +852,11 @@
   <script>
     const STORAGE_URL_KEY = "cleanpaws_webapp_url";
     const STORAGE_KEY_TERMINAL = "cleanpaws_terminal_key";
-    const URL_POR_DEFECTO = "https://script.google.com/macros/s/AKfycbyYlzLnNvRe5Irw460iV2SN9w4f5ef1DPotIJVbaRbSN53YtJo9dtpM5MeGA5RIxcW9Lg/exec";
+    const URL_POR_DEFECTO = "";
     const COOLDOWN_MS = 2 * 60 * 1000; // 2 minutos (120 segundos)
 
     const DIRECTORIO_PERSONAL = {
+      "CP001": { nombre: "Daniel Huaman", cargo: "Administrativa" },
       "CP01": { nombre: "Daniel Huaman", cargo: "Administrativa" },
       "CP007": { nombre: "Christian Fernandez Linares", cargo: "Ayudante Planta" },
       "CP008": { nombre: "Dennis Gaspar Pinto", cargo: "Ayudante Planta" },
@@ -836,6 +870,22 @@
     let popupTimer = null;
     const ultimaMarcacionPorCodigo = {}; // { [codigo]: timestampMs }
 
+    function normalizarCodigoPersonal(codigoRaw) {
+      let limpio = String(codigoRaw || "").trim().toUpperCase();
+      if (!limpio) return "";
+
+      if (limpio.startsWith("CP")) {
+        limpio = limpio.slice(2).trim();
+      }
+
+      if (/^\d+$/.test(limpio)) {
+        const numStr = limpio.length < 3 ? limpio.padStart(3, "0") : limpio;
+        return "CP" + numStr;
+      }
+
+      return "CP" + limpio;
+    }
+
     function obtenerUrlWebApp() {
       return (localStorage.getItem(STORAGE_URL_KEY) || URL_POR_DEFECTO || "").trim();
     }
@@ -845,7 +895,7 @@
     }
 
     function resolverEmpleado(codigo, nombreBackend, cargoBackend) {
-      const cod = String(codigo || "").trim().toUpperCase();
+      const cod = normalizarCodigoPersonal(codigo) || String(codigo || "").trim().toUpperCase();
       const base = DIRECTORIO_PERSONAL[cod];
       const nombreLimpio = String(nombreBackend || "").trim();
       const cargoLimpio = String(cargoBackend || "").trim();
@@ -965,11 +1015,10 @@
         popupTimer = null;
       }
       document.getElementById("popupOverlay").classList.remove("visible");
-      // No se hace .focus() en txtCodigoManual para no abrir el teclado de la tablet
     }
 
     function enviarMarcacion(codigoRaw) {
-      const codigo = String(codigoRaw || "").trim().toUpperCase();
+      const codigo = normalizarCodigoPersonal(codigoRaw);
       const inputManual = document.getElementById("txtCodigoManual");
       inputManual.value = "";
       inputManual.blur();
@@ -1009,7 +1058,6 @@
         return;
       }
 
-      // Reservar ventana de 2 minutos de inmediato para evitar doble envío rápido
       ultimaMarcacionPorCodigo[codigo] = ahoraMs;
 
       const tipoInferido = modoActual === "AUTO" ? "INGRESO" : modoActual;
@@ -1226,7 +1274,7 @@
           });
 
           if (code && code.data) {
-            const valor = String(code.data).trim().toUpperCase();
+            const valor = normalizarCodigoPersonal(code.data);
             if (valor && !document.getElementById("popupOverlay").classList.contains("visible")) {
               enviarMarcacion(valor);
             }
@@ -1284,3 +1332,6 @@
   </script>
 </body>
 </html>
+```[cite: 16]
+
+¿También quieres el código completo actualizado del archivo `.gs` (`doGet` con soporte JSONP y normalización de código en backend) para que todo quede sincronizado de punta a punta?
