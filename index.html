@@ -156,6 +156,7 @@
     .input-codigo::placeholder { color: #64748b; font-size: 13px; font-weight: 700; }
     .input-codigo:focus { outline: none; }
     .btn-marcar { height: 42px; border-radius: 10px; border: none; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; font-size: 13.5px; font-weight: 900; letter-spacing: 0.04em; cursor: pointer; }
+    .btn-marcar:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .panel-footer-links { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--text-muted); flex-wrap: wrap; }
     .link-config { color: #93c5fd; text-decoration: underline; background: none; border: none; font-size: 11px; font-weight: 600; cursor: pointer; padding: 0; }
@@ -283,7 +284,7 @@
             onkeydown="if(event.key==='Enter') enviarMarcacion(this.value)"
           />
         </div>
-        <button type="button" class="btn-marcar" onclick="enviarMarcacion(document.getElementById('txtCodigoManual').value)">MARCAR</button>
+        <button type="button" id="btnMarcarManual" class="btn-marcar" onclick="enviarMarcacion(document.getElementById('txtCodigoManual').value)">MARCAR</button>
       </div>
 
       <div class="panel-footer-links">
@@ -360,11 +361,10 @@
 
     const DIRECTORIO_PERSONAL = {
       "CP001": { codigo: "CP001", nombre: "Daniel Huaman", cargo: "Administrativa", qrUrl: construirQrUrl("CP001") },
-      "CP01": { codigo: "CP01", nombre: "Daniel Huaman", cargo: "Administrativa", qrUrl: construirQrUrl("CP01") },
-      "CP007": { codigo: "CP007", nombre: "Christian Fernandez Linares", cargo: "Ayudante de planta", qrUrl: "https://quickchart.io/qr?text=CP007&size=300" },
-      "CP008": { codigo: "CP008", nombre: "Dennis Gaspar Pinto", cargo: "Ayudante de planta", qrUrl: "https://quickchart.io/qr?text=CP008&size=300" },
-      "CP009": { codigo: "CP009", nombre: "Yohan Henriquez Luna Rivero", cargo: "Ayudante de planta", qrUrl: "https://quickchart.io/qr?text=CP009&size=300" },
-      "CP010": { codigo: "CP010", nombre: "Erick Rojas Gaspar", cargo: "Ayudante de Planta", qrUrl: "https://quickchart.io/qr?text=CP010&size=300" }
+      "CP007": { codigo: "CP007", nombre: "Christian Fernandez Linares", cargo: "Ayudante de planta", qrUrl: construirQrUrl("CP007") },
+      "CP008": { codigo: "CP008", nombre: "Dennis Gaspar Pinto", cargo: "Ayudante de planta", qrUrl: construirQrUrl("CP008") },
+      "CP009": { codigo: "CP009", nombre: "Yohan Henriquez Luna Rivero", cargo: "Ayudante de planta", qrUrl: construirQrUrl("CP009") },
+      "CP010": { codigo: "CP010", nombre: "Erick Rojas Gaspar", cargo: "Ayudante de Planta", qrUrl: construirQrUrl("CP010") }
     };
 
     let modoActual = "AUTO";
@@ -372,6 +372,7 @@
     let escaneando = false;
     let rafId = null;
     let popupTimer = null;
+    let enviandoMarcacion = false;
     const ultimaMarcacionPorCodigo = {};
 
     function normalizarCodigoPersonal(codigoRaw) {
@@ -403,6 +404,20 @@
       return (localStorage.getItem(STORAGE_KEY_TERMINAL) || "").trim();
     }
 
+    function construirUrlConParams(baseUrl, paramsObj) {
+      const limpio = String(baseUrl || "").trim();
+      if (!limpio) return "";
+      const sep = limpio.indexOf("?") >= 0 ? "&" : "?";
+      const usp = new URLSearchParams();
+      Object.keys(paramsObj || {}).forEach(function (k) {
+        const val = paramsObj[k];
+        if (val !== undefined && val !== null && String(val) !== "") {
+          usp.append(k, String(val));
+        }
+      });
+      return limpio + sep + usp.toString();
+    }
+
     function registrarEmpleadoEnDirectorio(emp) {
       if (!emp || !emp.codigo) return null;
       const cod = normalizarCodigoPersonal(emp.codigo) || String(emp.codigo).trim().toUpperCase();
@@ -431,7 +446,12 @@
 
       const cbName = "cbPersonal_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       const scriptEl = document.createElement("script");
-      const sep = urlWebApp.indexOf("?") >= 0 ? "&" : "?";
+      const params = {
+        action: "personal",
+        callback: cbName
+      };
+      const claveTerminal = obtenerClaveTerminal();
+      if (claveTerminal) params.key = claveTerminal;
 
       let terminado = false;
       const timer = setTimeout(function () {
@@ -439,7 +459,7 @@
         terminado = true;
         cleanup();
         if (lblSync) lblSync.textContent = "Directorio local listo";
-      }, 4000);
+      }, 6000);
 
       function cleanup() {
         clearTimeout(timer);
@@ -458,10 +478,12 @@
           if (lblSync) {
             lblSync.textContent = "PERSONAL sincronizado (" + res.personal.length + ")";
           }
+        } else if (lblSync) {
+          lblSync.textContent = (res && res.error) ? res.error : "Directorio local listo";
         }
       };
 
-      scriptEl.src = urlWebApp + sep + "action=personal&callback=" + encodeURIComponent(cbName);
+      scriptEl.src = construirUrlConParams(urlWebApp, params);
       scriptEl.onerror = function () {
         if (terminado) return;
         terminado = true;
@@ -603,8 +625,11 @@
     }
 
     function enviarMarcacion(codigoRaw) {
+      if (enviandoMarcacion) return;
+
       const codigo = normalizarCodigoPersonal(codigoRaw);
       const inputManual = document.getElementById("txtCodigoManual");
+      const btnMarcar = document.getElementById("btnMarcarManual");
       inputManual.value = "";
       inputManual.blur();
 
@@ -644,51 +669,50 @@
         return;
       }
 
-      const tipoInferido = estimarTipoFallbackLocal_(codigo);
-      ultimaMarcacionPorCodigo[codigo] = { ts: ahoraMs, tipo: tipoInferido };
-
       const urlWebApp = obtenerUrlWebApp();
       const claveTerminal = obtenerClaveTerminal();
 
       if (!urlWebApp) {
         mostrarVentanaFlotante({
-          tipo: tipoInferido,
-          modo: "",
+          esError: true,
           nombre: emp.nombre,
           codigo: emp.codigo,
-          cargo: emp.cargo,
+          mensajeError: "CONFIGURA LA URL DE APPS SCRIPT",
           hora: horaLocal
         });
         return;
       }
 
-      const params = new URLSearchParams({
-        codigo: codigo,
-        tipo: modoActual
-      });
-      if (claveTerminal) params.append("key", claveTerminal);
+      enviandoMarcacion = true;
+      if (btnMarcar) btnMarcar.disabled = true;
 
       const callbackName = "cbKiosco_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       const scriptEl = document.createElement("script");
-      params.append("callback", callbackName);
+      const params = {
+        codigo: codigo,
+        tipo: modoActual,
+        callback: callbackName
+      };
+      if (claveTerminal) params.key = claveTerminal;
 
       let resuelto = false;
-      const timeoutFallback = setTimeout(function () {
+      const timeoutError = setTimeout(function () {
         if (resuelto) return;
         resuelto = true;
         cleanup();
         mostrarVentanaFlotante({
-          tipo: tipoInferido,
-          modo: "",
+          esError: true,
           nombre: emp.nombre,
           codigo: emp.codigo,
-          cargo: emp.cargo,
+          mensajeError: "TIEMPO DE ESPERA AGOTADO · REINTENTA",
           hora: horaLocal
         });
-      }, 4500);
+      }, 7000);
 
       function cleanup() {
-        clearTimeout(timeoutFallback);
+        clearTimeout(timeoutError);
+        enviandoMarcacion = false;
+        if (btnMarcar) btnMarcar.disabled = false;
         try { delete window[callbackName]; } catch (e) {}
         if (scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
       }
@@ -699,26 +723,26 @@
         cleanup();
 
         const empRes = resolverEmpleado(
-          codigo,
-          res && res.empleado,
+          (res && res.codigo) || codigo,
+          res && (res.nombre || res.empleado),
           res && (res.cargo || res.area),
           res && (res.qrUrl || res.QR_URL)
         );
         registrarEmpleadoEnDirectorio(empRes);
 
-        if (res && res.ok === false) {
+        if (!res || res.ok === false) {
           delete ultimaMarcacionPorCodigo[codigo];
           mostrarVentanaFlotante({
             esError: true,
             nombre: empRes.nombre,
             codigo: empRes.codigo,
-            mensajeError: (res && res.mensaje) || "NO SE PUDO REGISTRAR",
+            mensajeError: (res && (res.error || res.mensaje || res.msg)) || "NO SE PUDO REGISTRAR",
             hora: horaLocal
           });
           return;
         }
 
-        const tipoFinal = ((res && res.tipo) || tipoInferido).toUpperCase();
+        const tipoFinal = ((res && res.tipo) || estimarTipoFallbackLocal_(codigo)).toUpperCase();
         const modoFinal = ((res && res.modo) || "").toUpperCase();
         const horaFinal = (res && res.hora) ? res.hora : horaLocal;
 
@@ -734,17 +758,16 @@
         });
       };
 
-      scriptEl.src = urlWebApp + (urlWebApp.indexOf("?") >= 0 ? "&" : "?") + params.toString();
+      scriptEl.src = construirUrlConParams(urlWebApp, params);
       scriptEl.onerror = function () {
         if (resuelto) return;
         resuelto = true;
         cleanup();
         mostrarVentanaFlotante({
-          tipo: tipoInferido,
-          modo: "",
+          esError: true,
           nombre: emp.nombre,
           codigo: emp.codigo,
-          cargo: emp.cargo,
+          mensajeError: "ERROR DE CONEXIÓN CON APPS SCRIPT",
           hora: horaLocal
         });
       };
@@ -887,7 +910,7 @@
 
           if (code && code.data) {
             const valor = normalizarCodigoPersonal(code.data);
-            if (valor && !document.getElementById("popupOverlay").classList.contains("visible")) {
+            if (valor && !document.getElementById("popupOverlay").classList.contains("visible") && !enviandoMarcacion) {
               enviarMarcacion(valor);
             }
           }
@@ -930,8 +953,7 @@
       if (!pin) return alert("Ingresa el PIN de administrador.");
       const urlWebApp = obtenerUrlWebApp();
       if (urlWebApp) {
-        const sep = urlWebApp.indexOf("?") >= 0 ? "&" : "?";
-        window.location.href = urlWebApp + sep + "admin=1&pin=" + encodeURIComponent(pin);
+        window.location.href = construirUrlConParams(urlWebApp, { admin: "1", pin: pin });
       } else {
         alert("Configura primero la URL Web App en 'Cambiar URL / Clave de terminal'.");
       }
