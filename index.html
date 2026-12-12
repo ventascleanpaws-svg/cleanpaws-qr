@@ -522,6 +522,14 @@
       document.getElementById("lblModoActivo").textContent = modo;
     }
 
+    function estimarTipoFallbackLocal_(codigo) {
+      if (modoActual === "INGRESO") return "INGRESO";
+      if (modoActual === "SALIDA") return "SALIDA";
+      const prev = ultimaMarcacionPorCodigo[codigo];
+      if (prev && prev.tipo === "INGRESO") return "SALIDA";
+      return "INGRESO";
+    }
+
     function mostrarVentanaFlotante(datos) {
       const overlay = document.getElementById("popupOverlay");
       const card = document.getElementById("popupCard");
@@ -554,17 +562,17 @@
       } else if (datos.tipo === "SALIDA") {
         card.classList.add("salida");
         ring.textContent = "↩";
-        topTag.textContent = "SALIDA REGISTRADA";
+        topTag.textContent = datos.modo === "NOCHE" ? "SALIDA REGISTRADA · TURNO NOCHE" : "SALIDA REGISTRADA";
         nombreEl.textContent = datos.nombre;
         metaEl.textContent = "Código: " + datos.codigo + (datos.cargo ? (" · " + datos.cargo) : "");
         accionEl.textContent = "REGISTRASTE TU SALIDA";
         horaEl.textContent = datos.hora;
       } else {
         ring.textContent = "✓";
-        topTag.textContent = "INGRESO REGISTRADO";
+        topTag.textContent = datos.modo === "NOCHE" ? "INGRESO REGISTRADO · TURNO NOCHE" : "INGRESO REGISTRADO";
         nombreEl.textContent = datos.nombre;
         metaEl.textContent = "Código: " + datos.codigo + (datos.cargo ? (" · " + datos.cargo) : "");
-        accionEl.textContent = "REGISTRASTE TU INGRESO";
+        accionEl.textContent = datos.modo === "NOCHE" ? "REGISTRASTE TU INGRESO (NOCHE)" : "REGISTRASTE TU INGRESO";
         horaEl.textContent = datos.hora;
       }
 
@@ -621,7 +629,8 @@
 
       const emp = resolverEmpleado(codigo, "", "", "");
       const ahoraMs = Date.now();
-      const ultimaMs = ultimaMarcacionPorCodigo[codigo] || 0;
+      const prevEntry = ultimaMarcacionPorCodigo[codigo];
+      const ultimaMs = prevEntry ? prevEntry.ts : 0;
 
       if (ultimaMs && (ahoraMs - ultimaMs) < COOLDOWN_MS) {
         const restanteMs = COOLDOWN_MS - (ahoraMs - ultimaMs);
@@ -635,15 +644,16 @@
         return;
       }
 
-      ultimaMarcacionPorCodigo[codigo] = ahoraMs;
+      const tipoInferido = estimarTipoFallbackLocal_(codigo);
+      ultimaMarcacionPorCodigo[codigo] = { ts: ahoraMs, tipo: tipoInferido };
 
-      const tipoInferido = modoActual === "AUTO" ? "INGRESO" : modoActual;
       const urlWebApp = obtenerUrlWebApp();
       const claveTerminal = obtenerClaveTerminal();
 
       if (!urlWebApp) {
         mostrarVentanaFlotante({
           tipo: tipoInferido,
+          modo: "",
           nombre: emp.nombre,
           codigo: emp.codigo,
           cargo: emp.cargo,
@@ -669,6 +679,7 @@
         cleanup();
         mostrarVentanaFlotante({
           tipo: tipoInferido,
+          modo: "",
           nombre: emp.nombre,
           codigo: emp.codigo,
           cargo: emp.cargo,
@@ -708,10 +719,14 @@
         }
 
         const tipoFinal = ((res && res.tipo) || tipoInferido).toUpperCase();
+        const modoFinal = ((res && res.modo) || "").toUpperCase();
         const horaFinal = (res && res.hora) ? res.hora : horaLocal;
+
+        ultimaMarcacionPorCodigo[codigo] = { ts: Date.now(), tipo: tipoFinal };
 
         mostrarVentanaFlotante({
           tipo: tipoFinal,
+          modo: modoFinal,
           nombre: empRes.nombre,
           codigo: empRes.codigo,
           cargo: empRes.cargo,
@@ -726,6 +741,7 @@
         cleanup();
         mostrarVentanaFlotante({
           tipo: tipoInferido,
+          modo: "",
           nombre: emp.nombre,
           codigo: emp.codigo,
           cargo: emp.cargo,
@@ -854,7 +870,6 @@
           ctx.drawImage(video, 0, 0, vw, vh);
 
           let code = null;
-          // 1) Intento sobre recorte central (mayor nitidez)
           const lado = Math.floor(Math.min(vw, vh) * 0.72);
           const sx = Math.floor((vw - lado) / 2);
           const sy = Math.floor((vh - lado) / 2);
@@ -863,7 +878,6 @@
             inversionAttempts: "attemptBoth"
           });
 
-          // 2) Si no detecta en el centro, escanea todo el cuadro
           if (!code) {
             const fullData = ctx.getImageData(0, 0, vw, vh);
             code = jsQR(fullData.data, fullData.width, fullData.height, {
