@@ -448,7 +448,8 @@
       const scriptEl = document.createElement("script");
       const params = {
         action: "personal",
-        callback: cbName
+        callback: cbName,
+        _ts: Date.now()
       };
       const claveTerminal = obtenerClaveTerminal();
       if (claveTerminal) params.key = claveTerminal;
@@ -691,7 +692,8 @@
       const params = {
         codigo: codigo,
         tipo: modoActual,
-        callback: callbackName
+        callback: callbackName,
+        _ts: Date.now()
       };
       if (claveTerminal) params.key = claveTerminal;
 
