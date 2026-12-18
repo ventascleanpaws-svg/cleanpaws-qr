@@ -129,10 +129,13 @@
     .camara-texto { font-size: 13px; font-weight: 600; color: #cbd5e1; }
     .btn-cam-permiso { background: #2563eb; color: #ffffff; border: none; border-radius: 10px; padding: 10px 18px; font-size: 13px; font-weight: 800; cursor: pointer; }
 
-    .camara-controles { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
-    .select-camara { height: 36px; border-radius: 9px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 600; padding: 0 10px; }
+    .camara-controles { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+    .select-camara { height: 36px; border-radius: 9px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 600; padding: 0 10px; min-width: 0; }
     .btn-start-scan { height: 36px; border-radius: 9px; border: none; background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 800; padding: 0 14px; cursor: pointer; white-space: nowrap; }
     .btn-start-scan.detener { background: #dc2626; }
+    .btn-torch { height: 36px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.35); background: #1e293b; color: #f8fafc; font-size: 12px; font-weight: 800; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+    .btn-torch.activa { background: #eab308; color: #0f172a; border-color: #fde047; }
+    .btn-torch:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .modos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .btn-modo { height: 44px; border-radius: 11px; border: 2px solid transparent; color: #ffffff; font-size: 13px; font-weight: 900; letter-spacing: 0.04em; cursor: pointer; opacity: 0.72; transition: transform 0.12s ease, opacity 0.15s ease; }
@@ -208,6 +211,11 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
     .btn-m-cancel { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-m-save { background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
+
+    @media (max-width: 560px) {
+      .camara-controles { grid-template-columns: 1fr 1fr; }
+      .select-camara { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
@@ -255,6 +263,7 @@
         <select id="selCamara" class="select-camara" onchange="cambiarCamaraSeleccionada()">
           <option value="">Selecciona cámara...</option>
         </select>
+        <button type="button" class="btn-torch" id="btnToggleLinterna" onclick="toggleLinternaQR()" disabled>🔦 Linterna</button>
         <button type="button" class="btn-start-scan" id="btnToggleScan" onclick="toggleEscaneo()">Start Scanning</button>
       </div>
     </section>
@@ -369,6 +378,8 @@
 
     let modoActual = "AUTO";
     let streamActivo = null;
+    let trackVideoQr = null;
+    let linternaActiva = false;
     let escaneando = false;
     let rafId = null;
     let popupTimer = null;
@@ -777,6 +788,38 @@
       document.body.appendChild(scriptEl);
     }
 
+    function actualizarBotonLinterna_() {
+      const btn = document.getElementById("btnToggleLinterna");
+      if (!btn) return;
+      const caps = (trackVideoQr && typeof trackVideoQr.getCapabilities === "function")
+        ? trackVideoQr.getCapabilities()
+        : {};
+      const soportaTorch = Boolean(caps && caps.torch);
+      btn.disabled = !trackVideoQr || !soportaTorch;
+      btn.classList.toggle("activa", linternaActiva);
+      btn.textContent = linternaActiva ? "🔦 Apagar" : "🔦 Linterna";
+    }
+
+    async function toggleLinternaQR() {
+      if (!trackVideoQr) return;
+      try {
+        const siguiente = !linternaActiva;
+        await trackVideoQr.applyConstraints({
+          advanced: [{ torch: siguiente }]
+        });
+        linternaActiva = siguiente;
+        actualizarBotonLinterna_();
+      } catch (err) {
+        mostrarVentanaFlotante({
+          esError: true,
+          nombre: "Linterna no disponible",
+          codigo: "",
+          mensajeError: "ESTE EQUIPO O NAVEGADOR NO CONTROLA EL FLASH",
+          hora: ""
+        });
+      }
+    }
+
     async function listarCamaras() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
       try {
@@ -821,6 +864,9 @@
         lbl.textContent = "Solicitando permiso de cámara...";
         const stream = await navigator.mediaDevices.getUserMedia(constraints);
         streamActivo = stream;
+        trackVideoQr = stream.getVideoTracks()[0] || null;
+        linternaActiva = false;
+        actualizarBotonLinterna_();
 
         const video = document.getElementById("qrVideo");
         video.srcObject = stream;
@@ -837,6 +883,9 @@
           activarLoopEscaneo();
         }
       } catch (err) {
+        trackVideoQr = null;
+        linternaActiva = false;
+        actualizarBotonLinterna_();
         lbl.textContent = "Permiso denegado o cámara no disponible.";
       }
     }
@@ -851,6 +900,10 @@
         streamActivo.getTracks().forEach(function (t) { t.stop(); });
         streamActivo = null;
       }
+      trackVideoQr = null;
+      linternaActiva = false;
+      actualizarBotonLinterna_();
+
       document.getElementById("qrVideo").classList.remove("activa");
       document.getElementById("qrMira").classList.remove("activa");
       document.getElementById("camaraPlaceholder").classList.remove("oculta");
